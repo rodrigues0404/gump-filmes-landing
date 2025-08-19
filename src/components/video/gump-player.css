@@ -1,0 +1,318 @@
+/* GUMP FILMES - Plyr Custom Theme */
+
+/* Variáveis do tema GUMP */
+:root {
+  --gump-orange: #FF8000; /* Cor oficial GUMP */
+  --gump-dark: #1a1a1a;
+  --gump-light: #ffffff;
+  --gump-gray: #666666;
+  --gump-shadow: rgba(0, 0, 0, 0.3);
+}
+
+/* Container principal do player GUMP */
+.gump-video-player {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px var(--gump-shadow);
+  background: transparent;
+}
+
+/* Customização do Plyr com cores GUMP */
+.gump-video-player .plyr {
+  --plyr-color-main: var(--gump-orange);
+  --plyr-video-control-color: var(--gump-light);
+  --plyr-video-control-color-hover: var(--gump-dark);
+  --plyr-video-control-background-hover: var(--gump-orange);
+  --plyr-audio-control-color: var(--gump-gray);
+  --plyr-audio-control-color-hover: var(--gump-light);
+  --plyr-audio-control-background-hover: var(--gump-orange);
+}
+
+/* Controles do player */
+.gump-video-player .plyr__controls {
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.4) 50%,
+    transparent 100%
+  );
+  backdrop-filter: blur(8px);
+  border-radius: 0 0 12px 12px;
+  border: none;
+  padding: 10px 16px;
+  gap: 8px;
+  display: flex;
+  align-items: center;
+}
+
+/* Botões de controle */
+.gump-video-player .plyr__control {
+  color: var(--gump-light);
+  transition: all 0.3s ease;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.gump-video-player .plyr__control:hover {
+  background: var(--gump-orange);
+  color: var(--gump-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 128, 0, 0.3);
+}
+
+.gump-video-player .plyr__control--pressed {
+  background: var(--gump-orange);
+  color: var(--gump-dark);
+}
+
+/* Botão de play grande no centro */
+.gump-video-player .plyr__control--overlaid {
+  background: rgba(255, 128, 0, 0.9);
+  border: 3px solid var(--gump-light);
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 25px rgba(255, 128, 0, 0.4);
+}
+
+.gump-video-player .plyr__control--overlaid:hover {
+  background: var(--gump-orange);
+  transform: scale(1.1);
+  box-shadow: 0 12px 35px rgba(255, 128, 0, 0.6);
+}
+
+/* Barra de progresso */
+.gump-video-player .plyr__progress {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  height: 4px;
+  overflow: hidden;
+  flex: 1;
+  margin: 0 8px;
+  min-width: 60px;
+}
+
+.gump-video-player .plyr__progress__played {
+  background: linear-gradient(90deg, var(--gump-orange), #ff8c00);
+  border-radius: 3px;
+  position: relative;
+}
+
+.gump-video-player .plyr__progress__played::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--gump-light);
+  border-radius: 2px;
+  box-shadow: 0 0 6px rgba(255, 128, 0, 0.8);
+}
+
+.gump-video-player .plyr__progress__buffer {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Controle de volume */
+.gump-video-player .plyr__volume {
+  max-width: 80px;
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+
+.gump-video-player .plyr__volume input[type="range"] {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.gump-video-player .plyr__volume input[type="range"]::-webkit-slider-thumb {
+  background: var(--gump-orange);
+  border: 2px solid var(--gump-light);
+  box-shadow: 0 2px 8px rgba(255, 128, 0, 0.4);
+}
+
+.gump-video-player .plyr__volume input[type="range"]::-moz-range-thumb {
+  background: var(--gump-orange);
+  border: 2px solid var(--gump-light);
+  box-shadow: 0 2px 8px rgba(255, 128, 0, 0.4);
+}
+
+/* Menu de configurações */
+.gump-video-player .plyr__menu {
+  background: rgba(26, 26, 26, 0.95);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 128, 0, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 8px 25px var(--gump-shadow);
+}
+
+.gump-video-player .plyr__menu__container [role="menuitem"] {
+  color: var(--gump-light);
+  transition: all 0.2s ease;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin: 4px;
+}
+
+.gump-video-player .plyr__menu__container [role="menuitem"]:hover {
+  background: rgba(255, 128, 0, 0.1);
+  color: var(--gump-orange);
+  transform: translateX(4px);
+}
+
+.gump-video-player .plyr__menu__container [role="menuitem"][aria-checked="true"] {
+  background: rgba(255, 128, 0, 0.2);
+  color: var(--gump-orange);
+  border-left: 3px solid var(--gump-orange);
+}
+
+/* Tooltip customizado */
+.gump-video-player .plyr__tooltip {
+  background: rgba(26, 26, 26, 0.9);
+  color: var(--gump-light);
+  border: 1px solid rgba(255, 128, 0, 0.3);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px var(--gump-shadow);
+}
+
+/* Display de tempo */
+.gump-video-player .plyr__time {
+  color: var(--gump-light);
+  font-weight: 600;
+  text-shadow: 1px 1px 2px var(--gump-dark);
+  font-size: 12px;
+  margin: 0 2px;
+  flex-shrink: 0;
+  min-width: 40px;
+}
+
+/* Loading spinner customizado */
+.gump-video-player .plyr__spinner {
+  border-top-color: var(--gump-orange);
+}
+
+/* Fullscreen customization */
+.gump-video-player.plyr--fullscreen-enabled {
+  border-radius: 0;
+}
+
+/* Hover states para melhor UX */
+.gump-video-player:hover .plyr__controls {
+  opacity: 1;
+  transform: translateY(0);
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.5) 50%,
+    transparent 100%
+  );
+}
+
+.gump-video-player .plyr__controls {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.3s ease;
+}
+
+/* Quando o vídeo está pausado, manter controles visíveis */
+.gump-video-player .plyr--paused .plyr__controls {
+  opacity: 0.9;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(0, 0, 0, 0.3) 50%,
+    transparent 100%
+  );
+}
+
+/* Proteções visuais */
+.gump-video-player video {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Desabilitar seleção de texto */
+.gump-video-player * {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .gump-video-player .plyr__controls {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+  
+  .gump-video-player .plyr__control {
+    padding: 4px 6px;
+    margin: 0 1px;
+  }
+  
+  .gump-video-player .plyr__time {
+    font-size: 10px;
+    min-width: 35px;
+  }
+  
+  .gump-video-player .plyr__progress {
+    height: 6px;
+    margin: 0 6px;
+  }
+
+  .gump-video-player .plyr__volume {
+    max-width: 60px;
+    margin: 0 3px;
+  }
+}
+
+/* Animações personalizadas */
+@keyframes gump-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+.gump-video-player .plyr--loading .plyr__control--overlaid {
+  animation: gump-pulse 2s ease-in-out infinite;
+}
+
+/* Gradiente animado para loading */
+@keyframes gump-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gump-video-player .plyr__progress--loading {
+  background: linear-gradient(
+    45deg,
+    var(--gump-orange),
+    #ff8c00,
+    var(--gump-orange)
+  );
+  background-size: 200% 200%;
+  animation: gump-gradient 1.5s ease infinite;
+}

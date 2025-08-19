@@ -1,0 +1,86 @@
+# Changelog
+
+Todas as mudanças notáveis do projeto GUMP FILMES Landing Page serão documentadas neste arquivo.
+
+O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
+e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
+
+## [Unreleased]
+
+### ✨ Added
+- Sistema de documentação estruturado
+- Templates para documentação de features e troubleshooting
+
+## [v1.2.0] - 2025-08-15
+
+### ✨ Added
+- **DatePicker moderno**: Substituído input nativo por componente shadcn/ui
+- **Localização PT-BR**: Calendário completamente em português
+- **Tela de sucesso animada**: Modal com feedback visual completo após envio
+- **Animações GSAP**: Transições suaves entre formulário e tela de sucesso
+- **Validação de telefone**: Formatação automática e validação brasileira
+
+### 🔧 Improved
+- **Modal responsivo**: Largura aumentada (600px/700px) para melhor aproveitamento
+- **Layout otimizado**: Campo de data com espaço adequado para texto em português
+- **Sem scroll interno**: Modal usa altura completa da tela (90vh)
+- **Calendário espaçoso**: Células maiores (2.5rem) e padding adequado
+- **Tipografia melhorada**: Mês do calendário 30% maior com capitalização
+- **Focus ring**: Corrigido para não ser cortado nas bordas dos campos
+
+### 🐛 Fixed
+- **Estado success assíncrono**: useEffect para detectar mudanças de estado
+- **Refs null com GSAP**: setTimeout para aguardar renderização do React
+- **CSS hidden vs style**: Correção para animações GSAP funcionarem
+- **Timing de renderização**: Sincronização correta entre estado e DOM
+
+### 🧹 Cleaned
+- **Logs de debug removidos**: Código limpo para produção
+- **Performance otimizada**: Bundle size reduzido
+- **Código profissional**: Sem console.log desnecessários
+
+### 📚 Documentation
+- **Guias técnicos**: Documentação completa das melhorias
+- **Troubleshooting**: Guia detalhado para debug de problemas similares
+- **Estratégia de documentação**: Framework para futuras atualizações
+
+## [v1.1.0] - 2025-08-14
+
+### ✨ Added
+- Sistema Hero dinâmico com Supabase
+- Painel administrativo para gerenciamento
+- Sistema de upload de projetos
+- Portfolio com modal de detalhes
+
+### 🔧 Improved
+- Interface responsiva otimizada
+- Performance de carregamento
+- UX do sistema de navegação
+
+### 🐛 Fixed
+- Problemas de carregamento de vídeos
+- Validação de formulários
+- Responsividade em mobile
+
+## [v1.0.0] - 2025-08-10
+
+### ✨ Added
+- **Projeto inicial**: Landing page base da GUMP FILMES
+- **Stack técnico**: React 19 + Vite + TypeScript + TailwindCSS
+- **Design system**: shadcn/ui components
+- **Backend**: Integração com Supabase
+- **Formulários**: Sistema de solicitação de orçamentos
+- **Animações**: GSAP para transições suaves
+
+---
+
+## Tipos de Mudanças
+
+- **✨ Added**: para novas funcionalidades
+- **🔧 Improved**: para mudanças em funcionalidades existentes  
+- **🐛 Fixed**: para correção de bugs
+- **🧹 Cleaned**: para refatoração/limpeza de código
+- **📚 Documentation**: para mudanças na documentação
+- **🔒 Security**: para correções de segurança
+- **⚡ Performance**: para melhorias de performance
+- **💥 Breaking**: para mudanças que quebram compatibilidade

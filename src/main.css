@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 0% 7%; /* #1B1B1B */
+    --foreground: 0 0% 100%; /* #FFFFFF */
+
+    --card: 240 0% 10%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 240 0% 7%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 30 100% 50%; /* #FF8000 */
+    --primary-foreground: 240 0% 7%;
+
+    --secondary: 24 100% 50%; /* #FF6200 */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 240 0% 16%;
+    --muted-foreground: 0 0% 80%; /* #CCCCCC */
+
+    --accent: 30 100% 50%;
+    --accent-foreground: 240 0% 7%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 30 100% 50%;
+    --input: 240 0% 20%; /* #333333 */
+    --ring: 30 100% 50%;
+
+    --radius: 1rem;
+  }
+
+  .dark {
+    --background: 240 0% 7%; /* #1B1B1B */
+    --foreground: 0 0% 100%; /* #FFFFFF */
+
+    --card: 240 0% 10%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 240 0% 7%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 30 100% 50%; /* #FF8000 */
+    --primary-foreground: 240 0% 7%;
+
+    --secondary: 24 100% 50%; /* #FF6200 */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 240 0% 16%;
+    --muted-foreground: 0 0% 80%; /* #CCCCCC */
+
+    --accent: 30 100% 50%;
+    --accent-foreground: 240 0% 7%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 30 100% 50%;
+    --input: 240 0% 20%; /* #333333 */
+    --ring: 30 100% 50%;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary));
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--secondary));
+  }
+}
+
+@layer components {
+  .btn-gradient {
+    @apply bg-gradient-to-r from-primary to-secondary text-primary-foreground;
+  }
+
+  .btn-outline-custom {
+    @apply border-[4px] border-white bg-transparent text-white hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-primary-foreground hover:border-transparent;
+  }
+
+  .section-title {
+    @apply text-2xl sm:text-3xl md:text-4xl font-bold text-center;
+  }
+
+  /* Admin theme overrides */
+  .admin-theme {
+    --background: 0 0% 98%; /* Light gray background */
+    --foreground: 0 0% 10%; /* Dark text */
+    --card: 0 0% 100%; /* White cards */
+    --card-foreground: 0 0% 10%; /* Dark text on cards */
+    --muted: 0 0% 96%; /* Light muted background */
+    --muted-foreground: 0 0% 45%; /* Gray muted text */
+    --border: 0 0% 85%; /* Light gray borders */
+    --input: 0 0% 100%; /* White inputs */
+    --accent: 0 0% 96%; /* Light accent */
+    --accent-foreground: 0 0% 10%; /* Dark accent text */
+    --popover: 0 0% 100%; /* White popover */
+    --popover-foreground: 0 0% 10%; /* Dark popover text */
+    --primary: 30 100% 50%; /* Orange primary #FF8000 */
+    --primary-foreground: 0 0% 100%; /* White primary text */
+    --secondary: 0 0% 96%; /* Light secondary */
+    --secondary-foreground: 0 0% 10%; /* Dark secondary text */
+  }
+
+  /* Ensure inputs, textareas and selects have visible borders in admin */
+  .admin-theme input,
+  .admin-theme textarea,
+  .admin-theme [data-radix-select-trigger] {
+    border-color: hsl(0 0% 85%) !important;
+  }
+
+  .admin-theme input:focus,
+  .admin-theme textarea:focus,
+  .admin-theme [data-radix-select-trigger]:focus {
+    border-color: hsl(30 100% 50%) !important;
+  }
+}
+
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 8px hsl(var(--primary) / 0.8);
+  }
+
+  .bg-hero-gradient {
+    background: linear-gradient(
+      to top,
+      hsl(var(--background)) 5%,
+      transparent 100%
+    );
+  }
+
+  .animate-scroll-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.6s ease-out;
+  }
+
+  .animate-scroll-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

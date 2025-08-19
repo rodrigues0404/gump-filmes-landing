@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 923.23 326.81">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fcfcfc;
+      }
+
+      .cls-2 {
+        fill: url(#Gradiente_sem_nome_2);
+      }
+
+      .cls-3 {
+        fill: #fefefe;
+      }
+
+      .cls-4 {
+        fill: #fdfdfd;
+      }
+
+      .cls-5 {
+        fill: #b5b5b5;
+      }
+    </style>
+    <linearGradient id="Gradiente_sem_nome_2" data-name="Gradiente sem nome 2" x1="632.51" y1="122.07" x2="632.51" y2="340.08" gradientTransform="translate(0 396.09) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".38" stop-color="#fd9902"/>
+      <stop offset="1" stop-color="#fd5d02"/>
+    </linearGradient>
+  </defs>
+  <g id="P">
+    <path class="cls-3" d="M692.44,56.01l-45.88,218.01h47.52l15.94-70.74,107.26-1.43,69.59-62.45V56.01h-194.43ZM836.62,124.68c-10.79,7.3-20.36,17.22-30.04,26.16h-86.84l12.16-50,104.72-1.23v25.07Z"/>
+  </g>
+  <g id="TRAÇO_3" data-name="TRAÇO 3">
+    <path class="cls-2" d="M653.82,172.64c-6.98,33.76-13.75,67.62-20.75,101.37h-45.88l44.78-218.01h45.88l-24.03,116.63Z"/>
+  </g>
+  <g id="TRAÇO_2" data-name="TRAÇO 2">
+    <path class="cls-3" d="M594.13,171.96c-6.98,33.76-13.75,67.62-20.76,101.37h-45.88l44.78-218.01h45.88l-24.03,116.63Z"/>
+  </g>
+  <g id="TRAÇO_1" data-name="TRAÇO 1">
+    <path class="cls-5" d="M556.99,55.32l-43.69,218.01h-48.06l45.88-218.01h45.88Z"/>
+  </g>
+  <g id="U">
+    <path class="cls-3" d="M275.18,273.33l50.43-196.03,50.08.38-44.8,156.4c17.66-1.58,36.72,2.8,54.13,1.17,1.97-.19,2.57-.31,4.38-1.08,3.22-1.38,22.45-14.31,23.65-16.73l35.81-140.31h43.69l-35.82,157.74c-14.49,14.24-32.44,24.95-47.74,38.47h-133.82Z"/>
+    <path class="cls-4" d="M382.22,55.32l-3.28,13.08h-51.34l3.28-13.08h51.34Z"/>
+    <path class="cls-1" d="M498.01,55.32c-1.54,4.2-1.26,9.68-3.82,13.08h-43.15l3.28-13.08h43.69Z"/>
+  </g>
+  <g id="G">
+    <path class="cls-3" d="M112.43,146.34v84.48h108.68l14.75-40.33h-56.8l1.09-39.24h110.32l-31.68,122.08H57.81l-.86-145.29c28.72-25.54,60.6-47.7,89.89-72.72h169.85l-15.45,54.35-135.78,1.3-53.03,35.37Z"/>
+  </g>
+</svg>

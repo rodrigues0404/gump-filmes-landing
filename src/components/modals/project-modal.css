@@ -1,0 +1,99 @@
+/* Estilo específico para o modal de projeto com player */
+
+/* Modal com foco no vídeo */
+.project-modal-content {
+  @apply bg-black/90 backdrop-blur-md border-[#FF8000]/30;
+  border-radius: 16px;
+  padding: 8px;
+}
+
+/* Player sem bordas desnecessárias */
+.project-modal-content .artplayer-app {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(255, 128, 0, 0.2);
+}
+
+/* Área de informações com fundo sutil */
+.project-info-section {
+  @apply bg-black/20 backdrop-blur-sm rounded-lg p-4 mt-3;
+  border: 1px solid rgba(255, 128, 0, 0.1);
+}
+
+/* Título do projeto */
+.project-title {
+  color: #FF8000;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Cliente/empresa */
+.project-client {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+
+/* Tags mais integradas */
+.project-tags .badge {
+  @apply bg-[#FF8000]/10 border-[#FF8000]/40 text-[#FF8000];
+  backdrop-filter: blur(4px);
+}
+
+/* Descrição mais limpa */
+.project-description {
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+/* Scroll area mais limpa */
+.project-scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: #FF8000 transparent;
+}
+
+.project-scroll-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.project-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.project-scroll-area::-webkit-scrollbar-thumb {
+  background: #FF8000;
+  border-radius: 3px;
+}
+
+.project-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: #ff6600;
+}
+
+/* Animações suaves */
+.project-modal-content {
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Responsividade para móvel */
+@media (max-width: 768px) {
+  .project-modal-content {
+    margin: 16px;
+    padding: 6px;
+  }
+  
+  .project-info-section {
+    padding: 12px;
+    margin-top: 8px;
+  }
+}
