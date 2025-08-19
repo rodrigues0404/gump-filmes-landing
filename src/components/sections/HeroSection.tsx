@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { ArrowDown } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useHeroSettings } from '@/hooks/useSiteSettings'
 import Squares from '@/components/ui/Squares/Squares'
@@ -14,6 +14,8 @@ interface HeroSectionProps {
 export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [isMobile, setIsMobile] = useState(false)
+  const [videoError, setVideoError] = useState(false)
   
   // Buscar configurações dinâmicas do hero
   const { videoSettings, contentSettings, loading } = useHeroSettings()
@@ -50,10 +52,26 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
     }
   }
 
+  // Detectar se é mobile
+  useEffect(() => {
+    const checkMobile = () => {
+      const userAgent = navigator.userAgent.toLowerCase()
+      const isMobileDevice = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
+      const isSmallScreen = window.innerWidth <= 768
+      setIsMobile(isMobileDevice || isSmallScreen)
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
   const shouldShowVideo = videoConfig.enabled && 
                           videoConfig.src && 
                           isValidVideoUrl(videoConfig.src) && 
-                          !loading
+                          !loading &&
+                          !isMobile && // Desabilitar vídeo no mobile
+                          !videoError
 
   useEffect(() => {
     if (titleRef.current) {
@@ -76,13 +94,19 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
       })
     }
 
-    // Garantir que o vídeo seja reproduzido (apenas se tiver URL válida)
-    if (videoRef.current && videoConfig.src && videoConfig.enabled) {
-      videoRef.current.play().catch(() => {
-        // Silenciosamente falha se não conseguir reproduzir
+    // Garantir que o vídeo seja reproduzido (apenas se não for mobile)
+    if (videoRef.current && videoConfig.src && videoConfig.enabled && !isMobile) {
+      // Adicionar mais atributos para garantir reprodução silenciosa
+      videoRef.current.muted = true
+      videoRef.current.setAttribute('webkit-playsinline', 'true')
+      videoRef.current.setAttribute('playsinline', 'true')
+      
+      videoRef.current.play().catch((error) => {
+        console.warn('Erro ao reproduzir vídeo:', error)
+        setVideoError(true)
       })
     }
-  }, [videoConfig.src, videoConfig.enabled])
+  }, [videoConfig.src, videoConfig.enabled, isMobile])
 
   const handleScrollToPortfolio = () => {
     document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })
@@ -99,13 +123,18 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
             loop
             muted
             playsInline
+            webkit-playsinline="true"
             preload="metadata"
             className="absolute top-0 left-0 w-full h-full object-cover"
             poster={videoConfig.poster}
             onError={() => {
-              // Silenciosamente esconde o vídeo e mostra a imagem de fallback
+              console.warn('Erro no vídeo, usando fallback')
+              setVideoError(true)
+            }}
+            onLoadStart={() => {
+              // Garantir que está mudo ao carregar
               if (videoRef.current) {
-                videoRef.current.style.display = 'none'
+                videoRef.current.muted = true
               }
             }}
           >
@@ -115,7 +144,7 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
           </video>
         )}
         
-        {/* Imagem de fallback caso o vídeo não carregue ou esteja desabilitado */}
+        {/* Imagem de fallback para mobile ou quando vídeo falha */}
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ 
@@ -123,6 +152,13 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
             zIndex: shouldShowVideo ? -1 : 0
           }}
         />
+        
+        {/* Texto informativo no mobile (opcional) */}
+        {isMobile && (
+          <div className="absolute bottom-4 right-4 z-10 text-xs text-white/70 bg-black/30 px-2 py-1 rounded">
+            Modo otimizado para mobile
+          </div>
+        )}
       </div>
 
       {/* Overlays */}
