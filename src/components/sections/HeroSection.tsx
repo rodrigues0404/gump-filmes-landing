@@ -125,8 +125,8 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
 
   return (
     <section className="relative h-screen w-full flex items-center justify-center text-center overflow-hidden">
-      {/* Vídeo de fundo */}
-      <div className="absolute inset-0">
+      {/* Layer 1: Background (vídeo + fallback) */}
+      <div className="absolute inset-0" style={{ zIndex: 1 }}>
         {shouldShowVideo && (
           <video
             ref={videoRef}
@@ -141,10 +141,6 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
             preload="metadata"
             className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none"
             poster={videoConfig.poster}
-            style={{
-              objectFit: 'cover',
-              zIndex: -1
-            }}
             onError={() => {
               console.warn('Erro no vídeo, usando fallback')
               setVideoError(true)
@@ -174,21 +170,21 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
           </video>
         )}
         
-        {/* Imagem de fallback para mobile ou quando vídeo falha */}
+        {/* Imagem de fallback */}
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ 
             backgroundImage: `url(${videoConfig.fallbackImage})`,
-            zIndex: shouldShowVideo ? -2 : -1
+            display: shouldShowVideo ? 'none' : 'block'
           }}
         />
       </div>
 
-      {/* Overlays - sempre visíveis por cima do vídeo */}
-      <div className="absolute inset-0 bg-black/60" style={{ zIndex: 5 }} />
+      {/* Layer 2: Dark Overlay - SEMPRE PRESENTE */}
+      <div className="absolute inset-0 bg-black/60" style={{ zIndex: 2 }} />
       
-      {/* Squares texture overlay */}
-      <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ zIndex: 6 }}>
+      {/* Layer 3: Squares Animation - SEMPRE PRESENTE */}
+      <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ zIndex: 3 }}>
         <Squares
           direction="diagonal"
           speed={0.3}
@@ -198,7 +194,8 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
         />
       </div>
       
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-hero-gradient" style={{ zIndex: 7 }} />
+      {/* Layer 4: Gradient */}
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-hero-gradient" style={{ zIndex: 4 }} />
 
       {/* Bloco de textos e botões */}
       <div className="relative z-20 flex flex-col items-center px-4 animate-fade-in-up">
