@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, Save, RefreshCw, Settings, Palette, Video, Globe, Mail, Download, Upload, Play, Search } from 'lucide-react'
+import { Loader2, Save, RefreshCw, Settings, Video, Mail, Download, Upload, Play, Search } from 'lucide-react'
 import { getAllSiteSettings, updateSiteSetting } from '@/hooks/useSiteSettings'
 import { SettingsService } from '@/services/settingsService'
 import JsonEditor from '@/components/admin/JsonEditor'
@@ -44,43 +44,6 @@ export default function AdminSettings() {
 
   // Definição dos grupos de configurações
   const settingGroups: SettingGroup[] = [
-    {
-      key: 'general',
-      title: 'Configurações Gerais',
-      description: 'Informações básicas do site',
-      icon: <Globe className="h-4 w-4" />,
-      settings: [
-        {
-          key: 'site_title',
-          label: 'Título do Site',
-          type: 'text',
-          value: settings.site_title || '',
-          placeholder: 'Meu Portfólio',
-          required: true
-        },
-        {
-          key: 'site_description',
-          label: 'Descrição do Site',
-          type: 'textarea',
-          value: settings.site_description || '',
-          placeholder: 'Descrição para SEO e redes sociais'
-        },
-        {
-          key: 'site_keywords',
-          label: 'Palavras-chave',
-          type: 'text',
-          value: settings.site_keywords || '',
-          placeholder: 'design, vídeo, motion graphics'
-        },
-        {
-          key: 'site_url',
-          label: 'URL do Site',
-          type: 'url',
-          value: settings.site_url || '',
-          placeholder: 'https://meusite.com'
-        }
-      ]
-    },
     {
       key: 'hero',
       title: 'Seção Hero',
@@ -152,38 +115,6 @@ export default function AdminSettings() {
             vimeo: ''
           },
           description: 'URLs completas das redes sociais'
-        }
-      ]
-    },
-    {
-      key: 'appearance',
-      title: 'Aparência',
-      description: 'Cores e estilo visual',
-      icon: <Palette className="h-4 w-4" />,
-      settings: [
-        {
-          key: 'primary_color',
-          label: 'Cor Primária',
-          type: 'color',
-          value: settings.primary_color || '#000000'
-        },
-        {
-          key: 'secondary_color',
-          label: 'Cor Secundária',
-          type: 'color',
-          value: settings.secondary_color || '#ffffff'
-        },
-        {
-          key: 'accent_color',
-          label: 'Cor de Destaque',
-          type: 'color',
-          value: settings.accent_color || '#ff0000'
-        },
-        {
-          key: 'dark_mode_enabled',
-          label: 'Modo Escuro Habilitado',
-          type: 'boolean',
-          value: settings.dark_mode_enabled || false
         }
       ]
     },
@@ -486,8 +417,8 @@ export default function AdminSettings() {
         </div>
       </div>
 
-      <Tabs defaultValue="general" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-8">
+      <Tabs defaultValue="hero" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-6">
           {settingGroups.filter(group => group.key !== 'seo').map((group) => (
             <TabsTrigger key={group.key} value={group.key} className="flex items-center space-x-2">
               {group.icon}

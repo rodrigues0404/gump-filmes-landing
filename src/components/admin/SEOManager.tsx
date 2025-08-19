@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,22 +25,33 @@ export const SEOManager = () => {
   const [saveMessage, setSaveMessage] = useState('')
 
   useEffect(() => {
-    setFormData({
-      title: seoSettings.title || '',
-      description: seoSettings.description || '',
-      keywords: seoSettings.keywords || '',
-      og_image: seoSettings.og_image || '',
-      google_analytics_id: seoSettings.google_analytics_id || '',
-      google_tag_manager_id: seoSettings.google_tag_manager_id || '',
-      facebook_pixel_id: seoSettings.facebook_pixel_id || ''
-    })
-  }, [seoSettings])
+    if (!loading && seoSettings) {
+      setFormData({
+        title: seoSettings.title || '',
+        description: seoSettings.description || '',
+        keywords: seoSettings.keywords || '',
+        og_image: seoSettings.og_image || '',
+        google_analytics_id: seoSettings.google_analytics_id || '',
+        google_tag_manager_id: seoSettings.google_tag_manager_id || '',
+        facebook_pixel_id: seoSettings.facebook_pixel_id || ''
+      })
+    }
+  }, [
+    loading,
+    seoSettings.title,
+    seoSettings.description, 
+    seoSettings.keywords,
+    seoSettings.og_image,
+    seoSettings.google_analytics_id,
+    seoSettings.google_tag_manager_id,
+    seoSettings.facebook_pixel_id
+  ])
 
-  const handleInputChange = (field: string, value: string) => {
+  const handleInputChange = useCallback((field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
-  }
+  }, [])
 
-  const handleSave = async (field: string) => {
+  const handleSave = useCallback(async (field: string) => {
     try {
       setIsSaving(true)
       await updateSEOSetting(field, formData[field as keyof typeof formData])
@@ -51,9 +62,9 @@ export const SEOManager = () => {
     } finally {
       setIsSaving(false)
     }
-  }
+  }, [formData, updateSEOSetting])
 
-  const handleSaveAll = async () => {
+  const handleSaveAll = useCallback(async () => {
     try {
       setIsSaving(true)
       const fields = ['title', 'description', 'keywords', 'og_image', 'google_analytics_id', 'google_tag_manager_id', 'facebook_pixel_id']
@@ -69,7 +80,7 @@ export const SEOManager = () => {
     } finally {
       setIsSaving(false)
     }
-  }
+  }, [formData, updateSEOSetting])
 
   if (loading) return (
     <div className="flex items-center justify-center p-8">

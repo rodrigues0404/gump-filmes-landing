@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { SettingsService } from '@/services/settingsService'
 
 interface SEOSettings {
@@ -92,8 +92,8 @@ export const useSEOSettings = () => {
     fetchSEOSettings()
   }, [])
 
-  // Combinar configurações dinâmicas + estáticas
-  const combinedSettings: SEOSettings = {
+  // Combinar configurações dinâmicas + estáticas (memoized para evitar loops)
+  const combinedSettings: SEOSettings = useMemo(() => ({
     // Dinâmico (do banco ou padrão)
     title: dynamicSettings.seo_title || defaultDynamicSettings.title,
     description: dynamicSettings.seo_description || defaultDynamicSettings.description,
@@ -108,21 +108,23 @@ export const useSEOSettings = () => {
     site_language: STATIC_CONFIG.language,
     site_country: STATIC_CONFIG.country,
     robots_content: `User-agent: *\nAllow: ${STATIC_CONFIG.robotsRules.allow.join('\nAllow: ')}\nDisallow: ${STATIC_CONFIG.robotsRules.disallow.join('\nDisallow: ')}\nSitemap: ${STATIC_CONFIG.baseUrl}/sitemap.xml`
-  }
+  }), [dynamicSettings])
+
+  const updateSEOSetting = useCallback(async (key: string, value: any) => {
+    try {
+      const settingKey = key.startsWith('seo_') ? key : `seo_${key}`
+      await SettingsService.updateSetting(settingKey, value)
+      setDynamicSettings(prev => ({ ...prev, [settingKey]: value }))
+    } catch (err) {
+      throw new Error(`Erro ao atualizar ${key}: ${err}`)
+    }
+  }, [])
 
   return {
     seoSettings: combinedSettings,
     staticConfig: STATIC_CONFIG,
     loading,
     error,
-    updateSEOSetting: async (key: string, value: any) => {
-      try {
-        const settingKey = key.startsWith('seo_') ? key : `seo_${key}`
-        await SettingsService.updateSetting(settingKey, value)
-        setDynamicSettings(prev => ({ ...prev, [settingKey]: value }))
-      } catch (err) {
-        throw new Error(`Erro ao atualizar ${key}: ${err}`)
-      }
-    }
+    updateSEOSetting
   }
 }

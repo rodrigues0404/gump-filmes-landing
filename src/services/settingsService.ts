@@ -99,44 +99,72 @@ export class SettingsService {
 
   // Atualizar ou criar configuração
   static async updateSetting(key: string, value: any, description?: string): Promise<SiteSetting> {
-    // Primeiro, tentar buscar se a configuração já existe
-    const { data: existing } = await supabase
-      .from('site_settings')
-      .select('id')
-      .eq('setting_key', key)
-      .single()
-
-    if (existing) {
-      // Se existe, fazer update
+    try {
+      // Tentar fazer upsert diretamente (mais eficiente e evita o erro 406)
       const { data, error } = await supabase
         .from('site_settings')
-        .update({
-          setting_value: value,
-          description: description || null,
-          updated_at: new Date().toISOString()
-        })
-        .eq('setting_key', key)
-        .select()
-        .single()
-
-      if (error) throw error
-      return data
-    } else {
-      // Se não existe, fazer insert
-      const { data, error } = await supabase
-        .from('site_settings')
-        .insert({
+        .upsert({
           setting_key: key,
           setting_value: value,
           description: description || null,
-          created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
+        }, {
+          onConflict: 'setting_key'
         })
         .select()
         .single()
 
-      if (error) throw error
+      if (error) {
+        // Se upsert falhar, tentar o método original como fallback
+        console.warn('Upsert failed, trying manual check:', error)
+        
+        // Buscar se existe sem usar .single() que pode causar 406
+        const { data: existing, error: checkError } = await supabase
+          .from('site_settings')
+          .select('id')
+          .eq('setting_key', key)
+          .limit(1)
+
+        if (checkError) throw checkError
+
+        if (existing && existing.length > 0) {
+          // Se existe, fazer update
+          const { data: updateData, error: updateError } = await supabase
+            .from('site_settings')
+            .update({
+              setting_value: value,
+              description: description || null,
+              updated_at: new Date().toISOString()
+            })
+            .eq('setting_key', key)
+            .select()
+            .single()
+
+          if (updateError) throw updateError
+          return updateData
+        } else {
+          // Se não existe, fazer insert
+          const { data: insertData, error: insertError } = await supabase
+            .from('site_settings')
+            .insert({
+              setting_key: key,
+              setting_value: value,
+              description: description || null,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            })
+            .select()
+            .single()
+
+          if (insertError) throw insertError
+          return insertData
+        }
+      }
+
       return data
+    } catch (error) {
+      console.error(`Erro ao atualizar configuração ${key}:`, error)
+      throw error
     }
   }
 
