@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__gumpsupabase__list_projects",
+      "mcp__gumpsupabase__list_tables",
+      "mcp__gumpsupabase__execute_sql",
+      "Bash(pnpm typecheck:*)",
+      "Bash(pnpm tsc:*)",
+      "Bash(find:*)",
+      "mcp__gumpsupabase__apply_migration",
+      "WebSearch",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm install:*)",
+      "mcp__reactbits__search_components",
+      "mcp__reactbits__get_component_info",
+      "Bash(npx jsrepo add:*)",
+      "Bash(npx jsrepo init:*)",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__get-library-docs",
+      "Bash(pnpm list:*)",
+      "Bash(rm:*)",
+      "Bash(pnpm update:*)",
+      "Bash(pnpm dev:*)",
+      "Bash(pnpm remove:*)",
+      "Bash(cat:*)",
+      "Bash(npx tsc:*)",
+      "Bash(pnpm run dev:*)",
+      "mcp__gumpsupabase__search_docs",
+      "mcp__gumpsupabase__get_organization",
+      "Bash(git init:*)",
+      "Bash(git branch:*)",
+      "Bash(git add:*)",
+      "Bash(git config:*)",
+      "Bash(git remote add:*)",
+      "Bash(git push:*)",
+      "Bash(git remote set-url:*)",
+      "Bash(git commit:*)",
+      "Bash(mv:*)"
+    ],
+    "defaultMode": "acceptEdits"
+  }
+}
