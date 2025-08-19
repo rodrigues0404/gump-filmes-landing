@@ -143,7 +143,7 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
             poster={videoConfig.poster}
             style={{
               objectFit: 'cover',
-              zIndex: 0
+              zIndex: -1
             }}
             onError={() => {
               console.warn('Erro no vídeo, usando fallback')
@@ -179,16 +179,16 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ 
             backgroundImage: `url(${videoConfig.fallbackImage})`,
-            zIndex: shouldShowVideo ? -1 : 0
+            zIndex: shouldShowVideo ? -2 : -1
           }}
         />
       </div>
 
-      {/* Overlays */}
-      <div className="absolute inset-0 bg-black/60 z-10" />
+      {/* Overlays - sempre visíveis por cima do vídeo */}
+      <div className="absolute inset-0 bg-black/60" style={{ zIndex: 5 }} />
       
       {/* Squares texture overlay */}
-      <div className="absolute inset-0 opacity-30 pointer-events-none z-10">
+      <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ zIndex: 6 }}>
         <Squares
           direction="diagonal"
           speed={0.3}
@@ -198,7 +198,7 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
         />
       </div>
       
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-hero-gradient z-10" />
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-hero-gradient" style={{ zIndex: 7 }} />
 
       {/* Bloco de textos e botões */}
       <div className="relative z-20 flex flex-col items-center px-4 animate-fade-in-up">
