@@ -70,7 +70,6 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
                           videoConfig.src && 
                           isValidVideoUrl(videoConfig.src) && 
                           !loading &&
-                          !isMobile && // Desabilitar vídeo no mobile
                           !videoError
 
   useEffect(() => {
@@ -94,19 +93,31 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
       })
     }
 
-    // Garantir que o vídeo seja reproduzido (apenas se não for mobile)
-    if (videoRef.current && videoConfig.src && videoConfig.enabled && !isMobile) {
-      // Adicionar mais atributos para garantir reprodução silenciosa
-      videoRef.current.muted = true
-      videoRef.current.setAttribute('webkit-playsinline', 'true')
-      videoRef.current.setAttribute('playsinline', 'true')
+    // Garantir que o vídeo seja reproduzido com configurações otimizadas
+    if (videoRef.current && videoConfig.src && videoConfig.enabled) {
+      const video = videoRef.current
       
-      videoRef.current.play().catch((error) => {
-        console.warn('Erro ao reproduzir vídeo:', error)
-        setVideoError(true)
-      })
+      // Configurações críticas para evitar controles nativos
+      video.muted = true
+      video.defaultMuted = true
+      video.volume = 0
+      video.setAttribute('webkit-playsinline', 'true')
+      video.setAttribute('playsinline', 'true')
+      video.setAttribute('x-webkit-airplay', 'deny')
+      video.setAttribute('disablepictureinpicture', 'true')
+      video.controls = false
+      video.controlsList = 'nodownload nofullscreen noremoteplayback'
+      
+      // Tentar reproduzir
+      const playPromise = video.play()
+      if (playPromise !== undefined) {
+        playPromise.catch((error) => {
+          console.warn('Erro ao reproduzir vídeo:', error)
+          setVideoError(true)
+        })
+      }
     }
-  }, [videoConfig.src, videoConfig.enabled, isMobile])
+  }, [videoConfig.src, videoConfig.enabled])
 
   const handleScrollToPortfolio = () => {
     document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })
@@ -124,17 +135,36 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
             muted
             playsInline
             webkit-playsinline="true"
+            x-webkit-airplay="deny"
+            disablePictureInPicture
+            controlsList="nodownload nofullscreen noremoteplayback"
             preload="metadata"
-            className="absolute top-0 left-0 w-full h-full object-cover"
+            className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none"
             poster={videoConfig.poster}
+            style={{
+              objectFit: 'cover',
+              zIndex: 1
+            }}
             onError={() => {
               console.warn('Erro no vídeo, usando fallback')
               setVideoError(true)
             }}
             onLoadStart={() => {
-              // Garantir que está mudo ao carregar
+              // Garantir configurações ao carregar
               if (videoRef.current) {
-                videoRef.current.muted = true
+                const video = videoRef.current
+                video.muted = true
+                video.defaultMuted = true
+                video.volume = 0
+                video.controls = false
+              }
+            }}
+            onCanPlay={() => {
+              // Forçar reprodução quando possível
+              if (videoRef.current) {
+                videoRef.current.play().catch(() => {
+                  setVideoError(true)
+                })
               }
             }}
           >
@@ -152,13 +182,6 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
             zIndex: shouldShowVideo ? -1 : 0
           }}
         />
-        
-        {/* Texto informativo no mobile (opcional) */}
-        {isMobile && (
-          <div className="absolute bottom-4 right-4 z-10 text-xs text-white/70 bg-black/30 px-2 py-1 rounded">
-            Modo otimizado para mobile
-          </div>
-        )}
       </div>
 
       {/* Overlays */}
