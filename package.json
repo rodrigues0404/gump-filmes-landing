@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "start": "pnpm run dev",
+    "start": "pnpm run preview",
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",
