@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import Plyr from 'plyr';
 import 'plyr/dist/plyr.css';
 import { cn } from '@/lib/utils';
-import { useVideoProtection } from '@/hooks/useVideoProtection';
 import './gump-player.css';
 
 interface GumpVideoPlayerProps {
@@ -40,15 +39,7 @@ export const GumpVideoPlayer: React.FC<GumpVideoPlayerProps> = ({
   const playerRef = useRef<Plyr | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Ativar proteções do vídeo
-  useVideoProtection({
-    disableRightClick: true,
-    disableKeyboardShortcuts: true,
-    disableTextSelection: true,
-    disableDevTools: true,
-    disableScreenshot: true,
-    showWarningOnViolation: true,
-  });
+  // Sistema de proteção removido para melhor experiência mobile
 
   useEffect(() => {
     if (!videoRef.current) return;

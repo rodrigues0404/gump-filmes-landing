@@ -11,7 +11,6 @@ import { AspectRatio } from '@/components/ui/aspect-ratio'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { VideoFramesSection } from '@/components/sections/VideoFramesSection'
 import { GumpVideoPlayer } from '@/components/video/GumpVideoPlayer'
-import { useVideoProtection } from '@/hooks/useVideoProtection'
 import '../video/gump-player.css'
 import './project-modal.css'
 
@@ -28,15 +27,7 @@ export const ProjectDetailModal = ({
 }: ProjectDetailModalProps) => {
   const [viewingFrame, setViewingFrame] = useState<string | null>(null)
   
-  // Ativar proteções de vídeo quando o modal estiver aberto
-  useVideoProtection({
-    disableRightClick: true,
-    disableKeyboardShortcuts: true,
-    disableTextSelection: true,
-    disableDevTools: true,
-    disableScreenshot: true,
-    showWarningOnViolation: true,
-  })
+  // Sistema de proteção removido para melhor experiência mobile
 
   if (!project) return null
 
