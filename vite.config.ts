@@ -10,8 +10,9 @@ export default defineConfig(({ mode }) => ({
     port: 8080,
   },
   preview: {
-    host: '::',
+    host: '0.0.0.0',
     port: parseInt(process.env.PORT || '4173'),
+    strictPort: true,
   },
   experimental: {
     enableNativePlugin: true
