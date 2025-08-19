@@ -30,6 +30,7 @@ import { ptBR } from 'date-fns/locale'
 import { gsap } from 'gsap'
 import { useSubmitBudgetRequest } from '@/hooks/useBudgetRequests'
 import { BudgetService } from '@/services/budgetService'
+import { useFacebookPixel } from '@/hooks/useFacebookPixel'
 
 const formSchema = z.object({
   name: z
@@ -62,6 +63,7 @@ export const OrcamentoModal = ({
   onOpenChange,
 }: OrcamentoModalProps) => {
   const { submitRequest, submitting, error, success, reset } = useSubmitBudgetRequest()
+  const { trackBudgetRequest, trackLead } = useFacebookPixel()
   const [showSuccess, setShowSuccess] = useState(false)
   const successRef = useRef<HTMLDivElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -132,7 +134,49 @@ export const OrcamentoModal = ({
       deadline: data.deadline ? data.deadline.toISOString().split('T')[0] : undefined,
     }
 
-    await submitRequest(formattedData)
+    try {
+      await submitRequest(formattedData)
+      
+      // Se chegou aqui, o formulário foi enviado com sucesso
+      // Fazer tracking do Facebook Pixel
+      const budgetValue = getBudgetRangeValue(data.budget_range)
+      
+      trackBudgetRequest({
+        service_type: data.project_type,
+        estimated_budget: budgetValue,
+        project_timeline: data.deadline ? format(data.deadline, 'yyyy-MM-dd') : undefined,
+        client_type: data.company ? 'business' : 'individual',
+        contact_method: data.preferred_contact,
+        content_name: `Budget Request - ${data.project_type}`,
+        value: budgetValue,
+        currency: 'BRL'
+      })
+
+      // Também fazer tracking genérico de Lead
+      trackLead({
+        content_name: 'Budget Request Form',
+        content_category: 'Lead Generation',
+        value: budgetValue,
+        currency: 'BRL'
+      })
+      
+    } catch (error) {
+      // Erro já é tratado pelo hook useSubmitBudgetRequest
+      console.error('Erro no envio do formulário:', error)
+    }
+  }
+
+  // Função auxiliar para converter faixa de orçamento em valor numérico
+  const getBudgetRangeValue = (range?: string): number => {
+    const budgetValues: Record<string, number> = {
+      'ate_5k': 2500,
+      '5k_15k': 10000,
+      '15k_30k': 22500,
+      '30k_50k': 40000,
+      'acima_50k': 75000,
+      'a_definir': 0
+    }
+    return range ? budgetValues[range] || 0 : 0
   }
 
   // Função para fechar e resetar modal

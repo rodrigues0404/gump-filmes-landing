@@ -1,12 +1,19 @@
 <!-- HTML template for the frontend react app: https://developer.mozilla.org/en-US/docs/Web/HTML -->
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gump Filmes - Produtora Audiovisual</title>
-    <meta name="description" content="Produtora audiovisual especializada em vídeos comerciais, institucionais e criativos. Criatividade potencializada por IA encontra storytelling premiado." />
+    <title>Gump Filmes - Produtora Audiovisual | Vídeos Comerciais & Institucionais</title>
+    <meta name="description" content="Produtora audiovisual especializada em vídeos comerciais, institucionais e criativos. Criatividade potencializada por IA encontra storytelling premiado. Orçamento gratuito!" />
+    <meta name="keywords" content="produtora audiovisual, vídeos comerciais, vídeos institucionais, storytelling, produção de vídeo, IA, criatividade, marketing digital, São Paulo" />
     <meta name="author" content="Gump Filmes" />
+    <meta name="language" content="pt-BR" />
+    <meta name="geo.region" content="BR-SP" />
+    <meta name="geo.country" content="BR" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://gumpfilmes.com/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://gumpfilmes.com/" />
     
     <!-- Favicons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -33,6 +40,64 @@
     <meta name="twitter:title" content="Gump Filmes - Produtora Audiovisual" />
     <meta name="twitter:description" content="Produtora audiovisual especializada em vídeos comerciais, institucionais e criativos. Criatividade potencializada por IA encontra storytelling premiado." />
     <meta name="twitter:image" content="/og-image.png" />
+    
+    <!-- Structured Data JSON-LD -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoProductionCompany",
+      "name": "Gump Filmes",
+      "description": "Produtora audiovisual especializada em vídeos comerciais, institucionais e criativos. Criatividade potencializada por IA encontra storytelling premiado.",
+      "url": "https://gumpfilmes.com",
+      "logo": "https://gumpfilmes.com/logo.svg",
+      "image": "https://gumpfilmes.com/og-image.png",
+      "sameAs": [
+        "https://instagram.com/gumpfilmes",
+        "https://linkedin.com/company/gumpfilmes"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "BR",
+        "addressRegion": "SP"
+      },
+      "offers": {
+        "@type": "Offer",
+        "description": "Produção de vídeos comerciais e institucionais",
+        "category": "Serviços Audiovisuais"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "availableLanguage": "Portuguese"
+      },
+      "makesOffer": [
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Produção de Vídeos Comerciais",
+            "description": "Criação de vídeos para campanhas publicitárias e marketing"
+          }
+        },
+        {
+          "@type": "Offer", 
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Vídeos Institucionais",
+            "description": "Produção de conteúdo corporativo e institucional"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service", 
+            "name": "Storytelling Criativo",
+            "description": "Narrativas visuais potencializadas por IA"
+          }
+        }
+      ]
+    }
+    </script>
   </head>
 
   <body>

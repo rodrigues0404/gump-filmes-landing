@@ -244,6 +244,42 @@ export class SettingsService {
         setting_key: 'dark_mode_enabled',
         setting_value: false,
         description: 'Habilitar modo escuro'
+      },
+      // Configurações SEO
+      {
+        setting_key: 'seo_title',
+        setting_value: 'Gump Filmes - Produtora Audiovisual | Vídeos Comerciais & Institucionais',
+        description: 'Título otimizado para SEO'
+      },
+      {
+        setting_key: 'seo_description',
+        setting_value: 'Produtora audiovisual especializada em vídeos comerciais, institucionais e criativos. Criatividade potencializada por IA encontra storytelling premiado. Orçamento gratuito!',
+        description: 'Meta description para SEO'
+      },
+      {
+        setting_key: 'seo_keywords',
+        setting_value: 'produtora audiovisual, vídeos comerciais, vídeos institucionais, storytelling, produção de vídeo, IA, criatividade, marketing digital, São Paulo',
+        description: 'Palavras-chave para SEO'
+      },
+      {
+        setting_key: 'seo_og_image',
+        setting_value: '/og-image.png',
+        description: 'Imagem para compartilhamento social'
+      },
+      {
+        setting_key: 'google_analytics_id',
+        setting_value: '',
+        description: 'ID do Google Analytics (G-XXXXXXXXXX)'
+      },
+      {
+        setting_key: 'google_tag_manager_id',
+        setting_value: '',
+        description: 'ID do Google Tag Manager (GTM-XXXXXXX)'
+      },
+      {
+        setting_key: 'facebook_pixel_id',
+        setting_value: '',
+        description: 'ID do Facebook Pixel para tracking e remarketing'
       }
     ]
 

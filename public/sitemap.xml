@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" 
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  
+  <!-- Homepage -->
+  <url>
+    <loc>https://gumpfilmes.com/</loc>
+    <lastmod>2024-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://gumpfilmes.com/og-image.png</image:loc>
+      <image:title>Gump Filmes - Produtora Audiovisual</image:title>
+      <image:caption>Criatividade potencializada por IA encontra storytelling premiado</image:caption>
+    </image:image>
+  </url>
+
+  <!-- Portfolio Section -->
+  <url>
+    <loc>https://gumpfilmes.com/#portfolio</loc>
+    <lastmod>2024-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Budget/Contact Section -->
+  <url>
+    <loc>https://gumpfilmes.com/#orcamento</loc>
+    <lastmod>2024-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+</urlset>

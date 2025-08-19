@@ -5,6 +5,7 @@ import { gsap } from 'gsap'
 import Squares from '@/components/ui/Squares/Squares'
 import TextType from '@/components/ui/TextType/TextType'
 import { useHeroSettings } from '@/hooks/useSiteSettings'
+import { useFacebookPixel } from '@/hooks/useFacebookPixel'
 
 interface HeroSectionProps {
   onOrcamentoClick: () => void
@@ -14,6 +15,7 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [videoError, setVideoError] = useState(false)
+  const { trackVideoPlay } = useFacebookPixel()
 
   // Buscar configurações dinâmicas do Supabase
   const { videoSettings, contentSettings, loading } = useHeroSettings()
@@ -86,7 +88,12 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
   }
 
   return (
-    <section className="relative h-screen w-full flex items-center justify-center text-center overflow-hidden">
+    <section 
+      className="relative h-screen w-full flex items-center justify-center text-center overflow-hidden"
+      itemScope 
+      itemType="https://schema.org/VideoObject"
+      aria-label="Hero section with company introduction video"
+    >
       {/* 1. FUNDO - Vídeo ou Imagem */}
       {shouldShowVideo ? (
         <video
@@ -102,7 +109,14 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
             console.log('Erro no vídeo, usando fallback')
             setVideoError(true)
           }}
-          onPlay={() => console.log('🎬 Vídeo iniciou')}
+          onPlay={() => {
+            console.log('🎬 Vídeo hero iniciou')
+            trackVideoPlay({
+              video_title: 'Hero Video',
+              content_type: 'hero_video',
+              video_source: 'homepage_hero'
+            })
+          }}
         >
           <source src={videoConfig.src} type="video/mp4" />
         </video>
@@ -159,9 +173,10 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
             >
               <img 
                 src={contentConfig.logo} 
-                alt="GUMP Logo" 
+                alt="Gump Filmes - Produtora Audiovisual especializada em vídeos comerciais e institucionais" 
                 className="w-[120px] h-[120px] md:w-[160px] md:h-[160px] opacity-100 mx-auto"
                 style={{ transform: 'translateY(-40px)' }}
+                itemProp="logo"
               />
             </div>
             
@@ -187,6 +202,7 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
             <h1
               ref={titleRef}
               className="font-quantico text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal max-w-4xl leading-tight text-center px-2"
+              itemProp="headline"
             >
               {contentConfig.title.split(' ').map((word, index) => (
                 <span key={index}>

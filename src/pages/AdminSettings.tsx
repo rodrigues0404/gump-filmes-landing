@@ -9,12 +9,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, Save, RefreshCw, Settings, Palette, Video, Globe, Mail, Download, Upload, Play } from 'lucide-react'
+import { Loader2, Save, RefreshCw, Settings, Palette, Video, Globe, Mail, Download, Upload, Play, Search } from 'lucide-react'
 import { getAllSiteSettings, updateSiteSetting } from '@/hooks/useSiteSettings'
 import { SettingsService } from '@/services/settingsService'
 import JsonEditor from '@/components/admin/JsonEditor'
 import SettingsTest from '@/components/admin/SettingsTest'
 import { HeroVideoManager } from '@/components/admin/HeroVideoManager'
+import { SEOManager } from '@/components/admin/SEOManager'
 import { toast } from 'sonner'
 
 interface SettingGroup {
@@ -486,13 +487,17 @@ export default function AdminSettings() {
       </div>
 
       <Tabs defaultValue="general" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-7">
-          {settingGroups.map((group) => (
+        <TabsList className="grid w-full grid-cols-8">
+          {settingGroups.filter(group => group.key !== 'seo').map((group) => (
             <TabsTrigger key={group.key} value={group.key} className="flex items-center space-x-2">
               {group.icon}
               <span className="hidden sm:inline">{group.title}</span>
             </TabsTrigger>
           ))}
+          <TabsTrigger value="seo-advanced" className="flex items-center space-x-2">
+            <Search className="h-4 w-4" />
+            <span className="hidden sm:inline">SEO Pro</span>
+          </TabsTrigger>
           <TabsTrigger value="hero-videos" className="flex items-center space-x-2">
             <Play className="h-4 w-4" />
             <span className="hidden sm:inline">Hero Videos</span>
@@ -529,6 +534,10 @@ export default function AdminSettings() {
             </Card>
           </TabsContent>
         ))}
+
+        <TabsContent value="seo-advanced">
+          <SEOManager />
+        </TabsContent>
 
         <TabsContent value="hero-videos">
           <HeroVideoManager />

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -11,6 +11,7 @@ import { AspectRatio } from '@/components/ui/aspect-ratio'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { VideoFramesSection } from '@/components/sections/VideoFramesSection'
 import { GumpVideoPlayer } from '@/components/video/GumpVideoPlayer'
+import { useFacebookPixel } from '@/hooks/useFacebookPixel'
 import '../video/gump-player.css'
 import './project-modal.css'
 
@@ -26,8 +27,21 @@ export const ProjectDetailModal = ({
   onOpenChange,
 }: ProjectDetailModalProps) => {
   const [viewingFrame, setViewingFrame] = useState<string | null>(null)
+  const { trackProjectView, trackVideoPlay } = useFacebookPixel()
   
   // Sistema de proteção removido para melhor experiência mobile
+
+  // Rastrear visualização do projeto quando o modal abrir
+  useEffect(() => {
+    if (isOpen && project) {
+      trackProjectView({
+        project_id: project.id?.toString(),
+        project_title: project.title,
+        project_category: project.category,
+        project_type: project.category as 'commercial' | 'institutional' | 'creative'
+      })
+    }
+  }, [isOpen, project, trackProjectView])
 
   if (!project) return null
 
@@ -41,6 +55,18 @@ export const ProjectDetailModal = ({
 
   const handleVideoReady = (player: any) => {
     console.log('GUMP Player carregado para projeto:', project.title)
+    
+    // Rastrear quando o vídeo do projeto começar a tocar
+    if (player) {
+      player.on('play', () => {
+        trackVideoPlay({
+          video_id: project.id?.toString(),
+          video_title: project.title,
+          project_category: project.category,
+          content_type: 'project_video'
+        })
+      })
+    }
   }
 
   return (
