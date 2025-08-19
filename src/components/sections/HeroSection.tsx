@@ -2,10 +2,9 @@ import { Button } from '@/components/ui/button'
 import { ArrowDown } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { useHeroSettings } from '@/hooks/useSiteSettings'
 import Squares from '@/components/ui/Squares/Squares'
 import TextType from '@/components/ui/TextType/TextType'
-
+import { useHeroSettings } from '@/hooks/useSiteSettings'
 
 interface HeroSectionProps {
   onOrcamentoClick: () => void
@@ -14,15 +13,14 @@ interface HeroSectionProps {
 export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [isMobile, setIsMobile] = useState(false)
   const [videoError, setVideoError] = useState(false)
-  
-  // Buscar configurações dinâmicas do hero
+
+  // Buscar configurações dinâmicas do Supabase
   const { videoSettings, contentSettings, loading } = useHeroSettings()
 
-  // Configuração padrão como fallback
+  // Configurações padrão como fallback
   const defaultVideoConfig = {
-    src: "https://img.usecurling.com/v/1920/1080?q=abstract%20plexus",
+    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
     poster: "https://img.usecurling.com/p/1920/1080?q=dark%20abstract%20background",
     fallbackImage: "https://img.usecurling.com/p/1920/1080?q=dark%20abstract%20background",
     enabled: true
@@ -42,47 +40,20 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
   const videoConfig = videoSettings || defaultVideoConfig
   const contentConfig = contentSettings || defaultContentConfig
 
-  // Verificar se a URL do vídeo é válida
-  const isValidVideoUrl = (url: string) => {
-    try {
-      new URL(url)
-      return url.includes('.mp4') || url.includes('.webm') || url.includes('video')
-    } catch {
-      return false
-    }
-  }
-
-  // Detectar se é mobile
-  useEffect(() => {
-    const checkMobile = () => {
-      const userAgent = navigator.userAgent.toLowerCase()
-      const isMobileDevice = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
-      const isSmallScreen = window.innerWidth <= 768
-      setIsMobile(isMobileDevice || isSmallScreen)
-    }
-    
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
-
+  // Verificar se deve mostrar vídeo
   const shouldShowVideo = videoConfig.enabled && 
                           videoConfig.src && 
-                          isValidVideoUrl(videoConfig.src) && 
-                          !loading &&
+                          !loading && 
                           !videoError
 
+  console.log('🎬 Hero Config:', { videoConfig, contentConfig, shouldShowVideo, loading })
+
+  // Animação GSAP para o título
   useEffect(() => {
     if (titleRef.current) {
       const words = titleRef.current.querySelectorAll('.word')
       
-      // Set initial state - words hidden
-      gsap.set(words, { 
-        y: 100, 
-        opacity: 0 
-      })
-
-      // Animate words in sequence
+      gsap.set(words, { y: 100, opacity: 0 })
       gsap.to(words, {
         y: 0,
         opacity: 1,
@@ -92,32 +63,23 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
         delay: 0.6
       })
     }
+  }, [])
 
-    // Garantir que o vídeo seja reproduzido com configurações otimizadas
-    if (videoRef.current && videoConfig.src && videoConfig.enabled) {
+  // Setup do vídeo
+  useEffect(() => {
+    if (videoRef.current && shouldShowVideo) {
       const video = videoRef.current
-      
-      // Configurações críticas para evitar controles nativos
       video.muted = true
       video.defaultMuted = true
       video.volume = 0
-      video.setAttribute('webkit-playsinline', 'true')
-      video.setAttribute('playsinline', 'true')
-      video.setAttribute('x-webkit-airplay', 'deny')
-      video.setAttribute('disablepictureinpicture', 'true')
       video.controls = false
-      video.controlsList = 'nodownload nofullscreen noremoteplayback'
       
-      // Tentar reproduzir
-      const playPromise = video.play()
-      if (playPromise !== undefined) {
-        playPromise.catch((error) => {
-          console.warn('Erro ao reproduzir vídeo:', error)
-          setVideoError(true)
-        })
-      }
+      video.play().catch((error) => {
+        console.log('Autoplay falhou:', error)
+        setVideoError(true)
+      })
     }
-  }, [videoConfig.src, videoConfig.enabled])
+  }, [shouldShowVideo, videoConfig.src])
 
   const handleScrollToPortfolio = () => {
     document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })
@@ -125,66 +87,46 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
 
   return (
     <section className="relative h-screen w-full flex items-center justify-center text-center overflow-hidden">
-      {/* Layer 1: Background (vídeo + fallback) */}
-      <div className="absolute inset-0" style={{ zIndex: 1 }}>
-        {shouldShowVideo && (
-          <video
-            ref={videoRef}
-            autoPlay
-            loop
-            muted
-            playsInline
-            webkit-playsinline="true"
-            x-webkit-airplay="deny"
-            disablePictureInPicture
-            controlsList="nodownload nofullscreen noremoteplayback"
-            preload="metadata"
-            className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none"
-            poster={videoConfig.poster}
-            onError={() => {
-              console.warn('Erro no vídeo, usando fallback')
-              setVideoError(true)
-            }}
-            onLoadStart={() => {
-              // Garantir configurações ao carregar
-              if (videoRef.current) {
-                const video = videoRef.current
-                video.muted = true
-                video.defaultMuted = true
-                video.volume = 0
-                video.controls = false
-              }
-            }}
-            onCanPlay={() => {
-              // Forçar reprodução quando possível
-              if (videoRef.current) {
-                videoRef.current.play().catch(() => {
-                  setVideoError(true)
-                })
-              }
-            }}
-          >
-            <source src={videoConfig.src} type="video/mp4" />
-            <source src={videoConfig.src} type="video/webm" />
-            Seu navegador não suporta vídeos HTML5.
-          </video>
-        )}
-        
-        {/* Imagem de fallback */}
+      {/* 1. FUNDO - Vídeo ou Imagem */}
+      {shouldShowVideo ? (
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ zIndex: 1 }}
+          poster={videoConfig.poster}
+          onError={() => {
+            console.log('Erro no vídeo, usando fallback')
+            setVideoError(true)
+          }}
+          onPlay={() => console.log('🎬 Vídeo iniciou')}
+        >
+          <source src={videoConfig.src} type="video/mp4" />
+        </video>
+      ) : (
         <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
           style={{ 
-            backgroundImage: `url(${videoConfig.fallbackImage})`,
-            display: shouldShowVideo ? 'none' : 'block'
+            zIndex: 1,
+            backgroundImage: `url(${videoConfig.fallbackImage})`
           }}
         />
-      </div>
+      )}
 
-      {/* Layer 2: Dark Overlay - SEMPRE PRESENTE */}
-      <div className="absolute inset-0 bg-black/60" style={{ zIndex: 2 }} />
-      
-      {/* Layer 3: Squares Animation - SEMPRE PRESENTE */}
-      <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ zIndex: 3 }}>
+      {/* 2. OVERLAY ESCURO TRANSPARENTE */}
+      <div 
+        className="absolute inset-0 bg-black/40"
+        style={{ zIndex: 2 }}
+      />
+
+      {/* 3. ANIMAÇÃO SQUARES TRANSPARENTE */}
+      <div 
+        className="absolute inset-0 opacity-20 pointer-events-none"
+        style={{ zIndex: 3 }}
+      >
         <Squares
           direction="diagonal"
           speed={0.3}
@@ -193,15 +135,21 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
           hoverFillColor="rgba(255, 255, 255, 0.05)"
         />
       </div>
-      
-      {/* Layer 4: Gradient */}
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-hero-gradient" style={{ zIndex: 4 }} />
 
-      {/* Bloco de textos e botões */}
-      <div className="relative z-20 flex flex-col items-center px-4 animate-fade-in-up">
+      {/* 4. GRADIENTE SUTIL */}
+      <div 
+        className="absolute inset-x-0 bottom-0 h-1/3 bg-hero-gradient"
+        style={{ zIndex: 4 }}
+      />
+
+      {/* 5. CONTEÚDO PRINCIPAL */}
+      <div 
+        className="relative flex flex-col items-center px-4 animate-fade-in-up"
+        style={{ zIndex: 10 }}
+      >
         {!loading && (
           <>
-            {/* Logo animado integrado com os textos */}
+            {/* Logo */}
             <div 
               className="mb-1 animate-fade-in-up overflow-hidden" 
               style={{ 
@@ -210,15 +158,14 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
               }}
             >
               <img 
-                src="/logo.svg" 
+                src={contentConfig.logo} 
                 alt="GUMP Logo" 
-                className="w-[120px] h-[120px] md:w-[160px] md:h-[160px] opacity-100 mx-auto relative z-30"
-                style={{
-                  transform: 'translateY(-40px)'
-                }}
+                className="w-[120px] h-[120px] md:w-[160px] md:h-[160px] opacity-100 mx-auto"
+                style={{ transform: 'translateY(-40px)' }}
               />
             </div>
             
+            {/* Subtítulo animado */}
             <div
               className="mb-4 animate-fade-in-up"
               style={{ animationDelay: '0.2s' }}
@@ -235,6 +182,8 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
                 startOnVisible={true}
               />
             </div>
+
+            {/* Título principal */}
             <h1
               ref={titleRef}
               className="font-quantico text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal max-w-4xl leading-tight text-center px-2"
@@ -254,6 +203,8 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
                 </span>
               ))}
             </h1>
+
+            {/* Botões */}
             <div
               className="mt-8 flex flex-col sm:flex-row gap-4 animate-fade-in-up"
               style={{ animationDelay: '0.6s' }}
@@ -278,8 +229,10 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
         )}
       </div>
 
+      {/* 6. BOTÃO DE SCROLL */}
       <div
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center cursor-pointer group"
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center cursor-pointer group"
+        style={{ zIndex: 11 }}
         onClick={handleScrollToPortfolio}
       >
         <span className="uppercase font-red-hat-display font-bold text-xs sm:text-sm text-white mb-2">
