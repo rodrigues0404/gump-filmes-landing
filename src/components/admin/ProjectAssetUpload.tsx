@@ -6,7 +6,8 @@ import {
   FileImage, 
   X,
   Plus,
-  Check
+  Check,
+  Link
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -18,8 +19,12 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { SimpleFileUpload } from './SimpleFileUpload'
 import { ProjectService } from '@/services/projectService'
+import { useToast } from '@/hooks/use-toast'
 import type { Project } from '@/types/database'
 
 interface ProjectAssetUploadProps {
@@ -45,8 +50,77 @@ export const ProjectAssetUpload: React.FC<ProjectAssetUploadProps> = ({
     frames: [],
     thumbnails: []
   })
+  
+  // Estados para URLs
+  const [urlInputs, setUrlInputs] = useState({
+    video: { url: '', title: '' },
+    frame: { url: '', title: '' },
+    thumbnail: { url: '', title: '' }
+  })
+  
+  const { toast } = useToast()
 
   if (!project) return null
+
+  // Adicionar URL de asset
+  const addAssetUrl = async (type: 'video' | 'frame' | 'thumbnail') => {
+    const input = urlInputs[type]
+    
+    if (!input.url.trim()) {
+      toast({
+        title: 'Erro',
+        description: 'URL é obrigatória',
+        variant: 'destructive'
+      })
+      return
+    }
+
+    // Validar se é uma URL válida
+    try {
+      new URL(input.url)
+    } catch {
+      toast({
+        title: 'Erro',
+        description: 'URL inválida',
+        variant: 'destructive'
+      })
+      return
+    }
+
+    try {
+      // Usar o ProjectService para adicionar URL
+      switch (type) {
+        case 'video':
+          await ProjectService.addVideoUrl(project.id, input.url.trim(), input.title?.trim())
+          break
+        case 'frame':
+          await ProjectService.addFrameUrl(project.id, input.url.trim(), input.title?.trim())
+          break
+        case 'thumbnail':
+          await ProjectService.addThumbnailUrl(project.id, input.url.trim(), input.title?.trim())
+          break
+      }
+
+      // Limpar input
+      setUrlInputs(prev => ({
+        ...prev,
+        [type]: { url: '', title: '' }
+      }))
+
+      toast({
+        title: 'Sucesso!',
+        description: 'URL adicionada com sucesso',
+      })
+
+      onUploadComplete?.()
+    } catch (error) {
+      toast({
+        title: 'Erro',
+        description: error instanceof Error ? error.message : 'Erro ao adicionar URL',
+        variant: 'destructive'
+      })
+    }
+  }
 
   const handleVideoUpload = async (files: File[]) => {
     try {
@@ -202,6 +276,60 @@ export const ProjectAssetUpload: React.FC<ProjectAssetUploadProps> = ({
                       setTimeout(() => setActiveTab('frames'), 1000)
                     }}
                   />
+
+                  {/* Seção de URL para vídeo */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-sm">
+                        <Link className="h-4 w-4" />
+                        Adicionar Vídeo por URL
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid grid-cols-1 gap-3">
+                        <div>
+                          <Label htmlFor="video-url">URL do Vídeo *</Label>
+                          <Input
+                            id="video-url"
+                            placeholder="https://vimeo.com/123456789 ou YouTube URL..."
+                            value={urlInputs.video.url}
+                            onChange={(e) => setUrlInputs(prev => ({
+                              ...prev,
+                              video: { ...prev.video, url: e.target.value }
+                            }))}
+                            onKeyDown={(e) => e.key === 'Enter' && addAssetUrl('video')}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="video-title">Título (opcional)</Label>
+                          <Input
+                            id="video-title"
+                            placeholder="Nome do vídeo"
+                            value={urlInputs.video.title}
+                            onChange={(e) => setUrlInputs(prev => ({
+                              ...prev,
+                              video: { ...prev.video, title: e.target.value }
+                            }))}
+                            onKeyDown={(e) => e.key === 'Enter' && addAssetUrl('video')}
+                          />
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        onClick={() => addAssetUrl('video')}
+                        className="w-full"
+                        disabled={!urlInputs.video.url.trim()}
+                        size="sm"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Adicionar URL do Vídeo
+                      </Button>
+
+                      <div className="text-xs text-muted-foreground">
+                        <p>Suporta: YouTube, Vimeo, Dailymotion, links diretos para MP4, etc.</p>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
               </TabsContent>
 
@@ -226,6 +354,60 @@ export const ProjectAssetUpload: React.FC<ProjectAssetUploadProps> = ({
                       setTimeout(() => setActiveTab('thumbnail'), 1000)
                     }}
                   />
+
+                  {/* Seção de URL para frames */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-sm">
+                        <Link className="h-4 w-4" />
+                        Adicionar Frame por URL
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid grid-cols-1 gap-3">
+                        <div>
+                          <Label htmlFor="frame-url">URL da Imagem *</Label>
+                          <Input
+                            id="frame-url"
+                            placeholder="https://exemplo.com/frame.jpg"
+                            value={urlInputs.frame.url}
+                            onChange={(e) => setUrlInputs(prev => ({
+                              ...prev,
+                              frame: { ...prev.frame, url: e.target.value }
+                            }))}
+                            onKeyDown={(e) => e.key === 'Enter' && addAssetUrl('frame')}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="frame-title">Título (opcional)</Label>
+                          <Input
+                            id="frame-title"
+                            placeholder="Descrição do frame"
+                            value={urlInputs.frame.title}
+                            onChange={(e) => setUrlInputs(prev => ({
+                              ...prev,
+                              frame: { ...prev.frame, title: e.target.value }
+                            }))}
+                            onKeyDown={(e) => e.key === 'Enter' && addAssetUrl('frame')}
+                          />
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        onClick={() => addAssetUrl('frame')}
+                        className="w-full"
+                        disabled={!urlInputs.frame.url.trim()}
+                        size="sm"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Adicionar URL do Frame
+                      </Button>
+
+                      <div className="text-xs text-muted-foreground">
+                        <p>Suporta: JPG, PNG, WebP e outros formatos de imagem</p>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
               </TabsContent>
 
@@ -248,6 +430,60 @@ export const ProjectAssetUpload: React.FC<ProjectAssetUploadProps> = ({
                       console.log('Upload de thumbnail concluído!')
                     }}
                   />
+
+                  {/* Seção de URL para thumbnail */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-sm">
+                        <Link className="h-4 w-4" />
+                        Adicionar Thumbnail por URL
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid grid-cols-1 gap-3">
+                        <div>
+                          <Label htmlFor="thumbnail-url">URL da Imagem *</Label>
+                          <Input
+                            id="thumbnail-url"
+                            placeholder="https://exemplo.com/thumbnail.jpg"
+                            value={urlInputs.thumbnail.url}
+                            onChange={(e) => setUrlInputs(prev => ({
+                              ...prev,
+                              thumbnail: { ...prev.thumbnail, url: e.target.value }
+                            }))}
+                            onKeyDown={(e) => e.key === 'Enter' && addAssetUrl('thumbnail')}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="thumbnail-title">Título (opcional)</Label>
+                          <Input
+                            id="thumbnail-title"
+                            placeholder="Descrição do thumbnail"
+                            value={urlInputs.thumbnail.title}
+                            onChange={(e) => setUrlInputs(prev => ({
+                              ...prev,
+                              thumbnail: { ...prev.thumbnail, title: e.target.value }
+                            }))}
+                            onKeyDown={(e) => e.key === 'Enter' && addAssetUrl('thumbnail')}
+                          />
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        onClick={() => addAssetUrl('thumbnail')}
+                        className="w-full"
+                        disabled={!urlInputs.thumbnail.url.trim()}
+                        size="sm"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Adicionar URL do Thumbnail
+                      </Button>
+
+                      <div className="text-xs text-muted-foreground">
+                        <p>Imagem de capa que será exibida no portfólio</p>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
               </TabsContent>
             </div>

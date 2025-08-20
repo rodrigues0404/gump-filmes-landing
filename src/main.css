@@ -119,7 +119,7 @@
     --muted: 0 0% 96%; /* Light muted background */
     --muted-foreground: 0 0% 45%; /* Gray muted text */
     --border: 0 0% 85%; /* Light gray borders */
-    --input: 0 0% 100%; /* White inputs */
+    --input: 0 0% 90%; /* Light gray for switch/inputs when inactive */
     --accent: 0 0% 96%; /* Light accent */
     --accent-foreground: 0 0% 10%; /* Dark accent text */
     --popover: 0 0% 100%; /* White popover */
@@ -135,12 +135,22 @@
   .admin-theme textarea,
   .admin-theme [data-radix-select-trigger] {
     border-color: hsl(0 0% 85%) !important;
+    background-color: hsl(0 0% 100%) !important; /* White background for text inputs */
   }
 
   .admin-theme input:focus,
   .admin-theme textarea:focus,
   .admin-theme [data-radix-select-trigger]:focus {
     border-color: hsl(30 100% 50%) !important;
+  }
+
+  /* Switch specific styling in admin theme - preserve gray for inactive state */
+  .admin-theme [data-radix-switch-root][data-state="unchecked"] {
+    background-color: hsl(0 0% 90%) !important; /* Light gray for inactive switch */
+  }
+
+  .admin-theme [data-radix-switch-root][data-state="checked"] {
+    background-color: hsl(30 100% 50%) !important; /* Orange for active switch */
   }
 }
 

@@ -34,6 +34,30 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { supabase, getAssetUrl } from '@/lib/supabase'
 import { ProjectService } from '@/services/projectService'
 import { ProjectAssetUpload } from './ProjectAssetUpload'
+
+// Função para detectar se é URL externa (YouTube, Vimeo, etc)
+const isExternalUrl = (url: string): boolean => {
+  try {
+    const urlObj = new URL(url)
+    return urlObj.protocol === 'http:' || urlObj.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+// Função para extrair ID do YouTube
+const getYouTubeVideoId = (url: string): string | null => {
+  const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/
+  const match = url.match(regex)
+  return match ? match[1] : null
+}
+
+// Função para extrair ID do Vimeo
+const getVimeoVideoId = (url: string): string | null => {
+  const regex = /(?:vimeo\.com\/)([0-9]+)/
+  const match = url.match(regex)
+  return match ? match[1] : null
+}
 import type { Project, ProjectAsset } from '@/types/database'
 import { cn } from '@/lib/utils'
 
@@ -151,6 +175,7 @@ export const ProjectAssetManager: React.FC<ProjectAssetManagerProps> = ({
   const AssetCard = ({ asset, compact = false }: { asset: ProjectAsset, compact?: boolean }) => {
     const Icon = getAssetIcon(asset.type)
     const assetUrl = getAssetUrl(asset.file_path)
+    const isExternal = isExternalUrl(asset.file_path)
 
     if (compact) {
       return (
@@ -237,13 +262,27 @@ export const ProjectAssetManager: React.FC<ProjectAssetManagerProps> = ({
           {/* Asset preview */}
           <div className="aspect-video bg-gray-100 rounded-lg mb-3 overflow-hidden">
             {asset.type === 'video' ? (
-              <video 
-                src={assetUrl}
-                className="w-full h-full object-cover"
-                muted
-                onMouseEnter={(e) => e.currentTarget.play()}
-                onMouseLeave={(e) => e.currentTarget.pause()}
-              />
+              isExternal ? (
+                // Para URLs externas, mostrar um placeholder com ícone
+                <div className="w-full h-full flex items-center justify-center bg-blue-50">
+                  <div className="text-center">
+                    <Video className="h-8 w-8 mx-auto text-blue-600 mb-2" />
+                    <p className="text-xs text-blue-700 font-medium">Vídeo Externo</p>
+                    <p className="text-xs text-blue-600">
+                      {asset.file_path.includes('youtube') ? 'YouTube' :
+                       asset.file_path.includes('vimeo') ? 'Vimeo' : 'Link'}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <video 
+                  src={assetUrl}
+                  className="w-full h-full object-cover"
+                  muted
+                  onMouseEnter={(e) => e.currentTarget.play()}
+                  onMouseLeave={(e) => e.currentTarget.pause()}
+                />
+              )
             ) : (
               <img 
                 src={assetUrl}
@@ -463,11 +502,56 @@ export const ProjectAssetManager: React.FC<ProjectAssetManagerProps> = ({
             <div className="space-y-4">
               <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden">
                 {selectedAsset.type === 'video' ? (
-                  <video 
-                    src={getAssetUrl(selectedAsset.file_path)}
-                    className="w-full h-full object-contain"
-                    controls
-                  />
+                  isExternalUrl(selectedAsset.file_path) ? (
+                    // Para URLs externas, mostrar iframe se for YouTube/Vimeo ou link
+                    (() => {
+                      const youtubeId = getYouTubeVideoId(selectedAsset.file_path)
+                      const vimeoId = getVimeoVideoId(selectedAsset.file_path)
+                      
+                      if (youtubeId) {
+                        return (
+                          <iframe
+                            src={`https://www.youtube.com/embed/${youtubeId}`}
+                            className="w-full h-full"
+                            frameBorder="0"
+                            allowFullScreen
+                          />
+                        )
+                      } else if (vimeoId) {
+                        return (
+                          <iframe
+                            src={`https://player.vimeo.com/video/${vimeoId}`}
+                            className="w-full h-full"
+                            frameBorder="0"
+                            allowFullScreen
+                          />
+                        )
+                      } else {
+                        return (
+                          <div className="w-full h-full flex items-center justify-center bg-blue-50">
+                            <div className="text-center">
+                              <Video className="h-12 w-12 mx-auto text-blue-600 mb-4" />
+                              <p className="text-blue-700 font-medium mb-2">Vídeo Externo</p>
+                              <a 
+                                href={selectedAsset.file_path} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-blue-600 hover:underline text-sm"
+                              >
+                                Abrir Link Original
+                              </a>
+                            </div>
+                          </div>
+                        )
+                      }
+                    })()
+                  ) : (
+                    <video 
+                      src={getAssetUrl(selectedAsset.file_path)}
+                      className="w-full h-full object-contain"
+                      controls
+                    />
+                  )
                 ) : (
                   <img 
                     src={getAssetUrl(selectedAsset.file_path)}

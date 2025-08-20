@@ -125,6 +125,48 @@ export class ProjectService {
     return asset
   }
 
+  // Adicionar vídeo via URL (Vimeo, YouTube, etc.)
+  static async addVideoUrl(
+    projectId: string,
+    url: string,
+    title?: string,
+    metadata?: any
+  ): Promise<ProjectAsset> {
+    // Validar URL
+    try {
+      new URL(url)
+    } catch {
+      throw new Error('URL inválida')
+    }
+
+    const fileName = title || `video-${Date.now()}`
+    
+    // Salvar no banco
+    const assetData: ProjectAssetInsert = {
+      project_id: projectId,
+      type: 'video',
+      file_path: url, // Usar a URL como path
+      file_name: fileName,
+      file_size: 0, // Não sabemos o tamanho
+      mime_type: 'video/external', // Tipo especial para URLs
+      metadata: {
+        ...metadata,
+        is_external_url: true,
+        original_url: url,
+        title
+      },
+    }
+
+    const { data: asset, error } = await supabase
+      .from('project_assets')
+      .insert(assetData)
+      .select()
+      .single()
+
+    if (error) throw error
+    return asset
+  }
+
   // Upload de frame para projeto
   static async uploadFrame(
     projectSlug: string,
@@ -161,6 +203,48 @@ export class ProjectService {
     return asset
   }
 
+  // Adicionar frame via URL
+  static async addFrameUrl(
+    projectId: string,
+    url: string,
+    title?: string,
+    metadata?: any
+  ): Promise<ProjectAsset> {
+    // Validar URL
+    try {
+      new URL(url)
+    } catch {
+      throw new Error('URL inválida')
+    }
+
+    const fileName = title || `frame-${Date.now()}`
+    
+    // Salvar no banco
+    const assetData: ProjectAssetInsert = {
+      project_id: projectId,
+      type: 'frame',
+      file_path: url,
+      file_name: fileName,
+      file_size: 0,
+      mime_type: 'image/external',
+      metadata: {
+        ...metadata,
+        is_external_url: true,
+        original_url: url,
+        title
+      },
+    }
+
+    const { data: asset, error } = await supabase
+      .from('project_assets')
+      .insert(assetData)
+      .select()
+      .single()
+
+    if (error) throw error
+    return asset
+  }
+
   // Upload de thumbnail para projeto
   static async uploadThumbnail(
     projectSlug: string,
@@ -185,6 +269,48 @@ export class ProjectService {
       file_size: file.size,
       mime_type: file.type,
       metadata,
+    }
+
+    const { data: asset, error } = await supabase
+      .from('project_assets')
+      .insert(assetData)
+      .select()
+      .single()
+
+    if (error) throw error
+    return asset
+  }
+
+  // Adicionar thumbnail via URL
+  static async addThumbnailUrl(
+    projectId: string,
+    url: string,
+    title?: string,
+    metadata?: any
+  ): Promise<ProjectAsset> {
+    // Validar URL
+    try {
+      new URL(url)
+    } catch {
+      throw new Error('URL inválida')
+    }
+
+    const fileName = title || `thumbnail-${Date.now()}`
+    
+    // Salvar no banco
+    const assetData: ProjectAssetInsert = {
+      project_id: projectId,
+      type: 'thumbnail',
+      file_path: url,
+      file_name: fileName,
+      file_size: 0,
+      mime_type: 'image/external',
+      metadata: {
+        ...metadata,
+        is_external_url: true,
+        original_url: url,
+        title
+      },
     }
 
     const { data: asset, error } = await supabase

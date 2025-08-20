@@ -33,11 +33,8 @@ export const SimpleFileUpload: React.FC<SimpleFileUploadProps> = ({
 
       // Converter UploadFile para File simples
       const regularFiles = files.map(uploadFile => {
-        // Criar um File regular a partir do UploadFile
-        const file = new File([uploadFile], uploadFile.name, {
-          type: uploadFile.type,
-          lastModified: uploadFile.lastModified
-        })
+        // O UploadFile já é um File, apenas garantir que tem o tipo correto
+        const file = uploadFile as File
         
         // Preservar metadata se existir
         if (uploadFile.validationResult || uploadFile.optimizationResult) {

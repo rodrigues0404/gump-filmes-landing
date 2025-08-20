@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react'
-import { FileVideo, Play, Pause, Volume2, VolumeX, RotateCcw, Download, Trash2, Eye, Upload, CheckCircle, AlertCircle } from 'lucide-react'
+import { FileVideo, Play, Pause, Volume2, VolumeX, RotateCcw, Download, Trash2, Eye, Upload, CheckCircle, AlertCircle, Link, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useFileUpload, UploadFile } from '@/hooks/useFileUpload'
 import { useVideoProcessing } from '@/hooks/useVideoProcessing'
@@ -10,6 +10,9 @@ import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Progress } from '@/components/ui/progress'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useToast } from '@/hooks/use-toast'
 
 interface VideoMetadata {
   duration: number
@@ -50,6 +53,10 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
   const [uploadedVideos, setUploadedVideos] = useState<UploadFile[]>([])
   const [selectedVideo, setSelectedVideo] = useState<UploadFile | null>(null)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+  const [videoUrl, setVideoUrl] = useState('')
+  const [videoTitle, setVideoTitle] = useState('')
+  const [videoUrls, setVideoUrls] = useState<Array<{url: string, title?: string}>>([])
+  const { toast } = useToast()
 
   // Video processing hook
   const {
@@ -95,6 +102,58 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
     enableOptimization: false, // We'll handle optimization in video processing
     onUploadComplete: handleUploadComplete
   })
+
+  // Adicionar URL de vídeo
+  const addVideoUrl = () => {
+    if (!videoUrl.trim()) {
+      toast({
+        title: 'Erro',
+        description: 'URL é obrigatória',
+        variant: 'destructive'
+      })
+      return
+    }
+
+    // Validar se é uma URL válida
+    try {
+      new URL(videoUrl)
+    } catch {
+      toast({
+        title: 'Erro', 
+        description: 'URL inválida',
+        variant: 'destructive'
+      })
+      return
+    }
+
+    const newVideoUrl = {
+      url: videoUrl.trim(),
+      title: videoTitle.trim() || undefined
+    }
+
+    setVideoUrls(prev => [...prev, newVideoUrl])
+    
+    // Limpar inputs
+    setVideoUrl('')
+    setVideoTitle('')
+
+    toast({
+      title: 'Sucesso',
+      description: 'URL de vídeo adicionada!'
+    })
+
+    // Notificar o componente pai se necessário
+    onUploadComplete?.([])
+  }
+
+  // Remover URL de vídeo
+  const removeVideoUrl = (index: number) => {
+    setVideoUrls(prev => {
+      const newUrls = [...prev]
+      newUrls.splice(index, 1)
+      return newUrls
+    })
+  }
 
   function handleUploadComplete(files: UploadFile[]) {
     console.log('📹 Video files received:', files)
@@ -337,6 +396,91 @@ export const VideoUpload: React.FC<VideoUploadProps> = ({
           </div>
         </CardContent>
       </Card>
+
+      {/* Video URL Input */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Link className="w-5 h-5" />
+            Adicionar Vídeo por URL
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="md:col-span-2">
+                <Label htmlFor="video-url">URL do Vídeo *</Label>
+                <Input
+                  id="video-url"
+                  placeholder="https://vimeo.com/123456789 ou https://youtube.com/watch?v=..."
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && addVideoUrl()}
+                />
+              </div>
+              <div>
+                <Label htmlFor="video-title">Título (opcional)</Label>
+                <Input
+                  id="video-title"
+                  placeholder="Nome do vídeo"
+                  value={videoTitle}
+                  onChange={(e) => setVideoTitle(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && addVideoUrl()}
+                />
+              </div>
+            </div>
+            
+            <Button 
+              onClick={addVideoUrl}
+              className="w-full md:w-auto"
+              disabled={!videoUrl.trim()}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Adicionar URL
+            </Button>
+
+            <div className="text-sm text-muted-foreground">
+              <p>Suporta: YouTube, Vimeo, Dailymotion, links diretos para MP4, MOV, etc.</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* URLs Added */}
+      {videoUrls.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>URLs Adicionadas ({videoUrls.length})</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {videoUrls.map((video, index) => (
+                <div key={index} className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-950/20 rounded border">
+                  <div className="flex items-center space-x-3 flex-1 min-w-0">
+                    <Link className="h-4 w-4 text-blue-600 flex-shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium truncate" title={video.title || video.url}>
+                        {video.title || 'Vídeo Externo'}
+                      </div>
+                      <div className="text-xs text-muted-foreground truncate" title={video.url}>
+                        {video.url}
+                      </div>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeVideoUrl(index)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Uploaded Videos Grid */}
       {uploadedVideos.length > 0 && (

@@ -4,9 +4,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Upload, X, Video, Image, FileImage, ChevronDown, Sparkles } from 'lucide-react'
+import { Upload, X, Video, Image, FileImage, ChevronDown, Sparkles, Link, Plus } from 'lucide-react'
 import { ProjectService } from '@/services/projectService'
 import { useToast } from '@/hooks/use-toast'
 import { DescriptionGenerator } from './DescriptionGenerator'
@@ -14,6 +15,12 @@ import { DescriptionGenerator } from './DescriptionGenerator'
 interface FileWithPreview extends File {
   preview?: string
   type: 'video' | 'frame' | 'thumbnail'
+}
+
+interface AssetUrl {
+  type: 'video' | 'frame' | 'thumbnail'
+  url: string
+  title?: string
 }
 
 export const ProjectUpload = () => {
@@ -28,8 +35,14 @@ export const ProjectUpload = () => {
   })
   
   const [files, setFiles] = useState<FileWithPreview[]>([])
+  const [assetUrls, setAssetUrls] = useState<AssetUrl[]>([])
   const [uploading, setUploading] = useState(false)
   const [showAIGenerator, setShowAIGenerator] = useState(false)
+  const [urlInputs, setUrlInputs] = useState({
+    video: { url: '', title: '' },
+    frame: { url: '', title: '' },
+    thumbnail: { url: '', title: '' }
+  })
   const { toast } = useToast()
 
   // Gerar slug automaticamente do título
@@ -83,6 +96,55 @@ export const ProjectUpload = () => {
     })
   }
 
+  // Adicionar URL de asset
+  const addAssetUrl = (type: 'video' | 'frame' | 'thumbnail') => {
+    const input = urlInputs[type]
+    
+    if (!input.url.trim()) {
+      toast({
+        title: 'Erro',
+        description: 'URL é obrigatória',
+        variant: 'destructive'
+      })
+      return
+    }
+
+    // Validar se é uma URL válida
+    try {
+      new URL(input.url)
+    } catch {
+      toast({
+        title: 'Erro',
+        description: 'URL inválida',
+        variant: 'destructive'
+      })
+      return
+    }
+
+    const newAsset: AssetUrl = {
+      type,
+      url: input.url.trim(),
+      title: input.title?.trim()
+    }
+
+    setAssetUrls(prev => [...prev, newAsset])
+    
+    // Limpar input
+    setUrlInputs(prev => ({
+      ...prev,
+      [type]: { url: '', title: '' }
+    }))
+  }
+
+  // Remover URL de asset
+  const removeAssetUrl = (index: number) => {
+    setAssetUrls(prev => {
+      const newUrls = [...prev]
+      newUrls.splice(index, 1)
+      return newUrls
+    })
+  }
+
   // Submeter projeto
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -117,6 +179,21 @@ export const ProjectUpload = () => {
         }
       }
 
+      // Adicionar URLs dos assets
+      for (const assetUrl of assetUrls) {
+        switch (assetUrl.type) {
+          case 'video':
+            await ProjectService.addVideoUrl(project.id, assetUrl.url, assetUrl.title)
+            break
+          case 'frame':
+            await ProjectService.addFrameUrl(project.id, assetUrl.url, assetUrl.title)
+            break
+          case 'thumbnail':
+            await ProjectService.addThumbnailUrl(project.id, assetUrl.url, assetUrl.title)
+            break
+        }
+      }
+
       toast({
         title: 'Sucesso!',
         description: 'Projeto criado com sucesso',
@@ -133,6 +210,12 @@ export const ProjectUpload = () => {
         featured: false,
       })
       setFiles([])
+      setAssetUrls([])
+      setUrlInputs({
+        video: { url: '', title: '' },
+        frame: { url: '', title: '' },
+        thumbnail: { url: '', title: '' }
+      })
 
     } catch (error) {
       toast({
@@ -273,21 +356,25 @@ export const ProjectUpload = () => {
                 </Select>
               </div>
               
-              <div className="flex items-center space-x-2 pt-6">
-                <input
-                  type="checkbox"
+              <div className="flex items-center space-x-3 pt-6">
+                <Switch
                   id="featured"
                   checked={formData.featured}
-                  onChange={(e) => setFormData(prev => ({ ...prev, featured: e.target.checked }))}
-                  className="rounded"
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, featured: checked }))}
                 />
-                <Label htmlFor="featured">Projeto em destaque</Label>
+                <Label htmlFor="featured" className="text-sm font-medium">
+                  Projeto em destaque
+                </Label>
               </div>
             </div>
 
             {/* Upload de arquivos */}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Assets do Projeto</h3>
+              
+              <div className="text-sm text-gray-600 mb-4">
+                Você pode fazer upload de arquivos ou adicionar links externos (Vimeo, YouTube, etc.)
+              </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Upload de vídeos */}
@@ -356,6 +443,145 @@ export const ProjectUpload = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Seção de URLs */}
+              <div className="mt-6">
+                <h4 className="text-md font-semibold mb-4">Adicionar Links Externos</h4>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {/* URLs de vídeos */}
+                  <div className="space-y-3">
+                    <Label>Vídeo URLs (Vimeo, YouTube, etc.)</Label>
+                    <div className="space-y-2">
+                      <Input
+                        placeholder="https://vimeo.com/video-id"
+                        value={urlInputs.video.url}
+                        onChange={(e) => setUrlInputs(prev => ({
+                          ...prev,
+                          video: { ...prev.video, url: e.target.value }
+                        }))}
+                      />
+                      <Input
+                        placeholder="Título do vídeo (opcional)"
+                        value={urlInputs.video.title}
+                        onChange={(e) => setUrlInputs(prev => ({
+                          ...prev,
+                          video: { ...prev.video, title: e.target.value }
+                        }))}
+                      />
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => addAssetUrl('video')}
+                        className="w-full"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Adicionar Vídeo
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* URLs de frames */}
+                  <div className="space-y-3">
+                    <Label>Frame URLs</Label>
+                    <div className="space-y-2">
+                      <Input
+                        placeholder="https://exemplo.com/frame.jpg"
+                        value={urlInputs.frame.url}
+                        onChange={(e) => setUrlInputs(prev => ({
+                          ...prev,
+                          frame: { ...prev.frame, url: e.target.value }
+                        }))}
+                      />
+                      <Input
+                        placeholder="Título do frame (opcional)"
+                        value={urlInputs.frame.title}
+                        onChange={(e) => setUrlInputs(prev => ({
+                          ...prev,
+                          frame: { ...prev.frame, title: e.target.value }
+                        }))}
+                      />
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => addAssetUrl('frame')}
+                        className="w-full"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Adicionar Frame
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* URLs de thumbnails */}
+                  <div className="space-y-3">
+                    <Label>Thumbnail URLs</Label>
+                    <div className="space-y-2">
+                      <Input
+                        placeholder="https://exemplo.com/thumb.jpg"
+                        value={urlInputs.thumbnail.url}
+                        onChange={(e) => setUrlInputs(prev => ({
+                          ...prev,
+                          thumbnail: { ...prev.thumbnail, url: e.target.value }
+                        }))}
+                      />
+                      <Input
+                        placeholder="Título do thumbnail (opcional)"
+                        value={urlInputs.thumbnail.title}
+                        onChange={(e) => setUrlInputs(prev => ({
+                          ...prev,
+                          thumbnail: { ...prev.thumbnail, title: e.target.value }
+                        }))}
+                      />
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => addAssetUrl('thumbnail')}
+                        className="w-full"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Adicionar Thumbnail
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Preview das URLs adicionadas */}
+              {assetUrls.length > 0 && (
+                <div className="space-y-2">
+                  <Label>URLs Adicionadas</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {assetUrls.map((asset, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-blue-50 rounded border">
+                        <div className="flex items-center space-x-2 flex-1 min-w-0">
+                          <Link className="h-4 w-4 text-blue-600 flex-shrink-0" />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs text-gray-500 uppercase">{asset.type}</div>
+                            <div className="text-sm font-medium truncate" title={asset.title || asset.url}>
+                              {asset.title || 'Link externo'}
+                            </div>
+                            <div className="text-xs text-gray-500 truncate" title={asset.url}>
+                              {asset.url}
+                            </div>
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeAssetUrl(index)}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Preview dos arquivos */}
               {files.length > 0 && (

@@ -11,7 +11,9 @@ import { AspectRatio } from '@/components/ui/aspect-ratio'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { VideoFramesSection } from '@/components/sections/VideoFramesSection'
 import { GumpVideoPlayer } from '@/components/video/GumpVideoPlayer'
+import { ExternalVideoPlayer } from '@/components/video/ExternalVideoPlayer'
 import { useFacebookPixel } from '@/hooks/useFacebookPixel'
+import { isExternalVideoUrl } from '@/lib/utils'
 import '../video/gump-player.css'
 import './project-modal.css'
 
@@ -69,6 +71,21 @@ export const ProjectDetailModal = ({
     }
   }
 
+  const handleExternalVideoPlay = () => {
+    console.log('Video externo reproduzindo para projeto:', project.title)
+    
+    // Rastrear reprodução de vídeo externo
+    trackVideoPlay({
+      video_id: project.id?.toString(),
+      video_title: project.title,
+      project_category: project.category,
+      content_type: 'external_video'
+    })
+  }
+
+  // Verificar se o vídeo é uma URL externa
+  const isExternal = project?.video_file_url ? isExternalVideoUrl(project.video_file_url) : false
+
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -78,19 +95,29 @@ export const ProjectDetailModal = ({
               {/* Player em destaque - sem padding extra */}
               <div className="relative">
                 <AspectRatio ratio={16 / 9}>
-                  <GumpVideoPlayer
-                    src={project.video_file_url}
-                    poster={project.thumbnail_url || (project.frames && project.frames[0])}
-                    title={project.title}
-                    className="w-full h-full"
-                    watermark={{
-                      src: "/logo.svg", // Logo da GUMP em SVG
-                      position: "top-right",
-                      opacity: 0.7
-                    }}
-                    onReady={handleVideoReady}
-                    onPlay={() => console.log('Reproduzindo:', project.title)}
-                  />
+                  {isExternal ? (
+                    <ExternalVideoPlayer
+                      src={project.video_file_url}
+                      title={project.title}
+                      poster={project.thumbnail_url || (project.frames && project.frames[0])}
+                      className="w-full h-full"
+                      onPlay={handleExternalVideoPlay}
+                    />
+                  ) : (
+                    <GumpVideoPlayer
+                      src={project.video_file_url}
+                      poster={project.thumbnail_url || (project.frames && project.frames[0])}
+                      title={project.title}
+                      className="w-full h-full"
+                      watermark={{
+                        src: "/logo.svg", // Logo da GUMP em SVG
+                        position: "top-right",
+                        opacity: 0.7
+                      }}
+                      onReady={handleVideoReady}
+                      onPlay={() => console.log('Reproduzindo:', project.title)}
+                    />
+                  )}
                 </AspectRatio>
               </div>
               

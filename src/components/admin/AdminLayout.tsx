@@ -9,7 +9,8 @@ import {
   X,
   LogOut,
   User,
-  Building2
+  Building2,
+  Users
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -55,6 +56,13 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentSection }) => {
       icon: Building2,
       path: '/admin/brands',
       description: 'Gerenciar logos das empresas'
+    },
+    {
+      id: 'users',
+      label: 'Usuários',
+      icon: Users,
+      path: '/admin/users',
+      description: 'Gerenciar usuários administradores'
     },
     {
       id: 'settings',

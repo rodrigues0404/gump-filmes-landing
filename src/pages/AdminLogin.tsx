@@ -1,20 +1,23 @@
 import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
-import { useAdminAuth } from '@/hooks/useAdminAuth'
+import { useLoginAuth } from '@/hooks/useLoginAuth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Loader2, ArrowLeft } from 'lucide-react'
+import { PasswordResetModal } from '@/components/admin/PasswordResetModal'
+import { ClearAuthTokens } from '@/components/debug/ClearAuthTokens'
 
 const AdminLogin = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [resetModalOpen, setResetModalOpen] = useState(false)
   
-  const { signIn } = useAdminAuth()
+  const { signIn, resetPassword } = useLoginAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -114,7 +117,18 @@ const AdminLogin = () => {
               </Button>
             </form>
 
-            <div className="mt-6">
+            <div className="mt-6 space-y-3">
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setResetModalOpen(true)}
+                  className="text-sm text-orange-600 hover:text-orange-800 underline"
+                  disabled={isLoading}
+                >
+                  Esqueci minha senha
+                </button>
+              </div>
+              
               <Link 
                 to="/" 
                 className="flex items-center justify-center text-sm text-gray-600 hover:text-gray-900"
@@ -126,6 +140,16 @@ const AdminLogin = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Modal de Reset de Senha */}
+      <PasswordResetModal
+        open={resetModalOpen}
+        onClose={() => setResetModalOpen(false)}
+        userEmail={email}
+      />
+
+      {/* Botão para limpar tokens corrompidos - apenas em desenvolvimento */}
+      {import.meta.env.DEV && <ClearAuthTokens />}
     </div>
   )
 }

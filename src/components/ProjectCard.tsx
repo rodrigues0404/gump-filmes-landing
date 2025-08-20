@@ -1,8 +1,9 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Project } from '@/types'
-import { cn } from '@/lib/utils'
+import { cn, isExternalVideoUrl, getVideoPlatform } from '@/lib/utils'
 import { useScrollObserver } from '@/hooks/use-scroll-observer'
+import { ExternalLink } from 'lucide-react'
 
 interface ProjectCardProps {
   project: Project
@@ -11,6 +12,19 @@ interface ProjectCardProps {
 
 export const ProjectCard = ({ project, onCardClick }: ProjectCardProps) => {
   const { ref, isVisible } = useScrollObserver({ triggerOnce: true })
+  
+  // Verificar se o projeto tem vídeo externo
+  const hasExternalVideo = project.video_file_url ? isExternalVideoUrl(project.video_file_url) : false
+  const videoPlatform = hasExternalVideo ? getVideoPlatform(project.video_file_url) : null
+  
+  // Debug
+  console.log('ProjectCard:', {
+    title: project.title,
+    thumbnail_url: project.thumbnail_url,
+    frames: project.frames?.length || 0,
+    hasExternalVideo,
+    videoPlatform
+  })
 
   return (
     <div
@@ -22,12 +36,13 @@ export const ProjectCard = ({ project, onCardClick }: ProjectCardProps) => {
         onClick={() => onCardClick(project)}
       >
         <CardContent className="p-0">
-          <div className="relative aspect-video">
+          <div className="relative aspect-video min-h-[400px]">
+            {/* Background Image - cobre todo o card */}
             {project.thumbnail_url ? (
               <img
                 src={project.thumbnail_url}
                 alt={project.title}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 onError={(e) => {
                   // Fallback: tentar primeiro frame se thumbnail falhar
                   if (project.frames && project.frames.length > 0) {
@@ -42,13 +57,13 @@ export const ProjectCard = ({ project, onCardClick }: ProjectCardProps) => {
               <img
                 src={project.frames[0]}
                 alt={project.title}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 onError={(e) => {
                   e.currentTarget.style.display = 'none'
                 }}
               />
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+              <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
                 <div className="text-center text-primary">
                   <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2 mx-auto">
                     <span className="text-2xl">🎬</span>
@@ -57,8 +72,22 @@ export const ProjectCard = ({ project, onCardClick }: ProjectCardProps) => {
                 </div>
               </div>
             )}
+
+            {/* Overlay escuro */}
             <div className="absolute inset-0 bg-black/60 group-hover:bg-black/30 transition-colors duration-300" />
-            <div className="absolute bottom-0 left-0 p-3 sm:p-4 md:p-6 text-white">
+            
+            {/* External video badge */}
+            {hasExternalVideo && videoPlatform && (
+              <div className="absolute top-3 right-3 z-10">
+                <Badge variant="secondary" className="bg-black/70 text-white border-none text-xs">
+                  <ExternalLink className="w-3 h-3 mr-1" />
+                  {videoPlatform}
+                </Badge>
+              </div>
+            )}
+            
+            {/* Conteúdo sobreposto */}
+            <div className="absolute bottom-0 left-0 p-3 sm:p-4 md:p-6 text-white z-10">
               <h3 className="text-lg sm:text-xl md:text-2xl font-bold leading-tight">{project.title}</h3>
               <p className="text-xs sm:text-sm text-muted-foreground">
                 {project.client_company}

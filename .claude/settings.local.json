@@ -35,7 +35,12 @@
       "Bash(git push:*)",
       "Bash(git remote set-url:*)",
       "Bash(git commit:*)",
-      "Bash(mv:*)"
+      "Bash(mv:*)",
+      "Bash(env)",
+      "Bash(pkill:*)",
+      "Bash(echo $BROWSER)",
+      "Bash(pnpm build:*)",
+      "mcp__gumpsupabase__get_logs"
     ],
     "defaultMode": "acceptEdits"
   }

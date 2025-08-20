@@ -15,6 +15,10 @@ import AdminProjects from './pages/AdminProjects'
 import AdminBudgets from './pages/AdminBudgets'
 import AdminBrands from './pages/AdminBrands'
 import AdminSettings from './pages/AdminSettings'
+import AdminUsers from './pages/AdminUsers'
+import AdminUserRegister from './pages/AdminUserRegister'
+import AdminPasswordReset from './pages/AdminPasswordReset'
+import { AuthRecovery } from './pages/AuthRecovery'
 import UploadTest from './pages/UploadTest'
 import VideoUploadTest from './pages/VideoUploadTest'
 import ImageUploadTest from './pages/ImageUploadTest'
@@ -40,6 +44,12 @@ const App = () => (
         {/* Admin Routes */}
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/unauthorized" element={<AdminUnauthorized />} />
+        <Route path="/admin/reset-password" element={<AdminPasswordReset />} />
+        <Route path="/admin/auth-recovery" element={<AuthRecovery />} />
+        
+        {/* User Registration - Outside protected routes so it can handle its own auth */}
+        <Route path="/admin/users/register" element={<AdminUserRegister />} />
+        
         <Route path="/admin" element={
           <ProtectedAdminRoute>
             <AdminLayout />
@@ -50,6 +60,7 @@ const App = () => (
           <Route path="budgets" element={<AdminBudgets />} />
           <Route path="brands" element={<AdminBrands />} />
           <Route path="settings" element={<AdminSettings />} />
+          <Route path="users" element={<AdminUsers />} />
           <Route path="upload-test" element={<UploadTest />} />
           <Route path="video-upload-test" element={<VideoUploadTest />} />
           <Route path="image-upload-test" element={<ImageUploadTest />} />

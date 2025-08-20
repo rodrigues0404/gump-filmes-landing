@@ -8,6 +8,18 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: '::',
     port: 8080,
+    watch: {
+      usePolling: true,
+      interval: 500,
+      ignored: ['**/node_modules/**', '**/.git/**'],
+    },
+    hmr: {
+      overlay: true,
+      port: 8080,
+    },
+    fs: {
+      strict: false,
+    }
   },
   preview: {
     host: '0.0.0.0',
