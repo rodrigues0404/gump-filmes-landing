@@ -50,7 +50,7 @@ export const useSiteSetting = <T = any>(settingKey: string) => {
 }
 
 // Hook para buscar múltiplas configurações
-export const useSiteSettings = (settingKeys: string[]) => {
+export const useSiteSettings = (settingKeys: string[] = []) => {
   const [settings, setSettings] = useState<Record<string, any>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -68,10 +68,12 @@ export const useSiteSettings = (settingKeys: string[]) => {
       }
     }
 
-    if (settingKeys.length > 0) {
+    if (settingKeys && settingKeys.length > 0) {
       fetchSettings()
+    } else {
+      setLoading(false)
     }
-  }, [settingKeys.join(',')])
+  }, [settingKeys?.join(',') || ''])
 
   return { settings, loading, error }
 }
