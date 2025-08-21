@@ -9,13 +9,45 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing Supabase environment variables')
 }
 
-// Cliente do Supabase com tipagem
+// Cliente do Supabase com configuração robusta baseada nas melhores práticas
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
+    // Persistir sessão usando localStorage padrão
     persistSession: true,
+    // Auto refresh tokens para manter sessão ativa
     autoRefreshToken: true,
-    // Detectar e limpar tokens inválidos automaticamente
-    detectSessionInUrl: false,
+    // Detectar sessão na URL para auth callbacks
+    detectSessionInUrl: true,
+    // Debug SEMPRE desabilitado para segurança (evita logs com tokens)
+    debug: false,
+    // Usar PKCE flow para máxima segurança
+    flowType: 'pkce',
+    // Storage customizado para melhor controle
+    storage: {
+      getItem: (key: string) => {
+        try {
+          return localStorage.getItem(key)
+        } catch {
+          return null
+        }
+      },
+      setItem: (key: string, value: string) => {
+        try {
+          localStorage.setItem(key, value)
+        } catch {
+          // Silently fail if localStorage is not available
+        }
+      },
+      removeItem: (key: string) => {
+        try {
+          localStorage.removeItem(key)
+        } catch {
+          // Silently fail if localStorage is not available
+        }
+      }
+    },
+    // Chave de storage customizada para evitar conflitos
+    storageKey: 'gump-auth-session'
   },
   db: {
     schema: 'public',
@@ -25,39 +57,104 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
       'Prefer': 'return=representation',
     },
   },
+  // Configurações de rede para melhor performance
+  realtime: {
+    // Configurações conservadoras para estabilidade
+    heartbeatIntervalMs: 30000,
+    reconnectIntervalMs: 5000
+  }
 })
 
-// Função para limpar sessão corrompida
+// Função para limpar sessão corrompida seguindo as melhores práticas do Supabase
 export const clearCorruptedSession = async () => {
   try {
-    // Limpar localStorage
-    localStorage.removeItem(`sb-${supabaseUrl.split('://')[1].split('.')[0]}-auth-token`)
+    console.debug('🧹 Limpando sessão corrompida...')
     
-    // Fazer signOut forçado
+    // 1. Fazer signOut local primeiro (não notifica servidor)
     await supabase.auth.signOut({ scope: 'local' })
     
-    // Recarregar página para inicializar sessão limpa
-    window.location.reload()
-  } catch (error) {
-    console.error('Erro ao limpar sessão:', error)
-    // Se ainda assim falhar, limpar localStorage manualmente
-    Object.keys(localStorage).forEach(key => {
-      if (key.includes('supabase') || key.includes('sb-')) {
+    // 2. Limpar storage keys específicos do Supabase de forma segura
+    const storageKeys = [
+      'gump-auth-session',
+      `sb-${supabaseUrl.split('://')[1].split('.')[0]}-auth-token`,
+      `sb-${supabaseUrl.split('://')[1].split('.')[0]}-auth-token-code-verifier`
+    ]
+    
+    storageKeys.forEach(key => {
+      try {
         localStorage.removeItem(key)
+      } catch {
+        // Ignore storage errors
       }
     })
-    window.location.reload()
+    
+    console.debug('✅ Sessão corrompida limpa com sucesso')
+    return true
+  } catch (error) {
+    console.error('❌ Erro ao limpar sessão corrompida:', error)
+    
+    // Fallback mais agressivo apenas se necessário
+    try {
+      // Limpar apenas chaves relacionadas ao Supabase
+      Object.keys(localStorage).forEach(key => {
+        if (key.includes('supabase') || key.includes('sb-') || key.includes('gump-auth')) {
+          try {
+            localStorage.removeItem(key)
+          } catch {
+            // Ignore individual key errors
+          }
+        }
+      })
+      return true
+    } catch {
+      return false
+    }
   }
 }
 
-// Listener para erros de token
-supabase.auth.onAuthStateChange((event, session) => {
-  // Se detectar erro de refresh token, limpar sessão
-  if (event === 'TOKEN_REFRESHED' && !session) {
-    console.log('Token refresh falhou, limpando sessão...')
-    clearCorruptedSession()
+// Função para detectar problemas de autenticação que requerem limpeza
+export const isAuthError = (error: any): boolean => {
+  if (!error?.message) return false
+  
+  const authErrorMessages = [
+    'Invalid Refresh Token',
+    'Refresh Token Not Found', 
+    'JWT expired',
+    'Invalid JWT',
+    'refresh_token_not_found',
+    'invalid_token',
+    'token_not_found',
+    'session_not_found',
+    'invalid_grant',
+    'unauthorized'
+  ]
+  
+  const errorMessage = error.message.toLowerCase()
+  return authErrorMessages.some(msg => errorMessage.includes(msg.toLowerCase()))
+}
+
+// Função específica para detectar token corrompido (backward compatibility)
+export const isTokenCorrupted = isAuthError
+
+// Função para validar sessão de forma segura
+export const validateSession = async () => {
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser()
+    
+    if (error) {
+      if (isAuthError(error)) {
+        await clearCorruptedSession()
+        return { user: null, error: null, cleared: true }
+      }
+      return { user: null, error, cleared: false }
+    }
+    
+    return { user, error: null, cleared: false }
+  } catch (error) {
+    console.error('Erro na validação de sessão:', error)
+    return { user: null, error, cleared: false }
   }
-})
+}
 
 // Configuração do Storage (Buckets)
 export const STORAGE_BUCKET = 'projects'

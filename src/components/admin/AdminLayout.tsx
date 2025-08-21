@@ -15,7 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
-import { useAdminAuth } from '@/hooks/useAdminAuth'
+import { useAuth } from '@/contexts/AuthContext'
 
 interface AdminLayoutProps {
   children?: React.ReactNode
@@ -26,7 +26,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentSection }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
-  const { signOut, user } = useAdminAuth()
+  const { signOut, user } = useAuth()
 
   const navigationItems = [
     {

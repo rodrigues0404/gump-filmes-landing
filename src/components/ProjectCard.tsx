@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Project } from '@/types'
 import { cn, isExternalVideoUrl, getVideoPlatform } from '@/lib/utils'
 import { useScrollObserver } from '@/hooks/use-scroll-observer'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, Star } from 'lucide-react'
 
 interface ProjectCardProps {
   project: Project
@@ -76,15 +76,24 @@ export const ProjectCard = ({ project, onCardClick }: ProjectCardProps) => {
             {/* Overlay escuro */}
             <div className="absolute inset-0 bg-black/60 group-hover:bg-black/30 transition-colors duration-300" />
             
-            {/* External video badge */}
-            {hasExternalVideo && videoPlatform && (
-              <div className="absolute top-3 right-3 z-10">
+            {/* Badges */}
+            <div className="absolute top-3 left-0 right-0 z-10 flex justify-between px-3">
+              {/* Featured badge */}
+              {project.featured && (
+                <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white border-none text-xs shadow-lg">
+                  <Star className="w-3 h-3 mr-1 fill-current" />
+                  Destaque
+                </Badge>
+              )}
+              
+              {/* External video badge */}
+              {hasExternalVideo && videoPlatform && (
                 <Badge variant="secondary" className="bg-black/70 text-white border-none text-xs">
                   <ExternalLink className="w-3 h-3 mr-1" />
                   {videoPlatform}
                 </Badge>
-              </div>
-            )}
+              )}
+            </div>
             
             {/* Conteúdo sobreposto */}
             <div className="absolute bottom-0 left-0 p-3 sm:p-4 md:p-6 text-white z-10">

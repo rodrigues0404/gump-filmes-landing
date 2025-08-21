@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useAdminAuth } from '@/hooks/useAdminAuth'
+import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -24,13 +24,18 @@ const AdminPasswordReset = () => {
 
   useEffect(() => {
     // Verificar se há tokens de reset na URL
-    const accessToken = searchParams.get('access_token')
-    const refreshToken = searchParams.get('refresh_token')
     const type = searchParams.get('type')
 
-    if (type === 'recovery' && accessToken && refreshToken) {
+    if (type === 'recovery') {
       // O Supabase já deve ter definido a sessão automaticamente
       setIsValidating(false)
+      
+      // Limpar URL dos parâmetros sensíveis
+      const url = new URL(window.location.href)
+      url.searchParams.delete('access_token')
+      url.searchParams.delete('refresh_token')
+      url.searchParams.delete('type')
+      window.history.replaceState({}, '', url.toString())
     } else {
       setError('Link de redefinição inválido ou expirado')
       setIsValidating(false)

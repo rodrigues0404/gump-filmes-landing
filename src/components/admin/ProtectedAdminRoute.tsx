@@ -1,60 +1,66 @@
-import { useEffect, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAdminAuth } from '@/hooks/useAdminAuth'
+import { useAuth } from '@/contexts/AuthContext'
 import { clearCorruptedSession } from '@/lib/supabase'
-import { Loader2 } from 'lucide-react'
+import { Loader2, AlertCircle } from 'lucide-react'
 
 interface ProtectedAdminRouteProps {
   children: React.ReactNode
 }
 
 const ProtectedAdminRoute: React.FC<ProtectedAdminRouteProps> = ({ children }) => {
-  const { user, loading, isAdmin } = useAdminAuth()
+  const { user, loading, isAdmin, error, clearError } = useAuth()
   const location = useLocation()
-  const [timeoutReached, setTimeoutReached] = useState(false)
-
-  // Timeout de segurança para evitar loading infinito
-  useEffect(() => {
-    let timer = null
-    
-    if (loading && !user) {
-      timer = setTimeout(() => {
-        console.warn('Auth timeout atingido, redirecionando para recuperação...')
-        setTimeoutReached(true)
-      }, 8000) // 8 segundos
-    }
-
-    return () => {
-      if (timer) clearTimeout(timer)
-    }
-  }, [loading, user])
-
-  // Se usuário foi autenticado, limpar timeout
-  useEffect(() => {
-    if (user && !loading) {
-      setTimeoutReached(false)
-    }
-  }, [user, loading])
-
-  // Se timeout foi atingido, redirecionar para página de recuperação
-  if (timeoutReached) {
-    return <Navigate to="/admin/auth-recovery" replace />
-  }
 
   // Show loading spinner while checking authentication
-  if (loading && !timeoutReached) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-blue-600" />
+        <div className="text-center space-y-4 max-w-md mx-auto p-6">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
           <p className="text-gray-600">Verificando autenticação...</p>
           <div className="text-xs text-gray-400">
             Se esta tela não desaparecer em alguns segundos, 
             <button 
               onClick={() => clearCorruptedSession()}
-              className="text-blue-600 hover:underline ml-1"
+              className="text-blue-600 hover:underline ml-1 transition-colors"
             >
-              clique aqui para reiniciar
+              clique aqui para limpar sessão
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Show error state if there's an authentication error
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center space-y-4 max-w-md mx-auto p-6">
+          <AlertCircle className="h-8 w-8 mx-auto text-red-500" />
+          <div>
+            <p className="text-gray-800 font-medium">Erro na autenticação</p>
+            <p className="text-gray-600 text-sm mt-1">{error}</p>
+          </div>
+          <div className="space-x-2">
+            <button 
+              onClick={() => {
+                clearError()
+                window.location.href = '/admin/login'
+              }}
+              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            >
+              Tentar novamente
+            </button>
+            <button 
+              onClick={async () => {
+                await clearCorruptedSession()
+                clearError()
+                window.location.href = '/admin/login'
+              }}
+              className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors"
+            >
+              Limpar sessão
             </button>
           </div>
         </div>

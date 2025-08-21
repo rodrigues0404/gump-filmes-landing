@@ -33,7 +33,9 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { supabase, getAssetUrl } from '@/lib/supabase'
 import { ProjectService } from '@/services/projectService'
-import { ProjectAssetUpload } from './ProjectAssetUpload'
+import { ProjectAssetUploadNew } from './ProjectAssetUploadNew'
+import { ThumbnailUpload } from './ThumbnailUpload'
+import { FramesUpload } from './FramesUpload'
 
 // Função para detectar se é URL externa (YouTube, Vimeo, etc)
 const isExternalUrl = (url: string): boolean => {
@@ -78,6 +80,8 @@ export const ProjectAssetManager: React.FC<ProjectAssetManagerProps> = ({
   const [selectedAsset, setSelectedAsset] = useState<ProjectAsset | null>(null)
   const [showPreview, setShowPreview] = useState(false)
   const [showUpload, setShowUpload] = useState(false)
+  const [showThumbnailUpload, setShowThumbnailUpload] = useState(false)
+  const [showFramesUpload, setShowFramesUpload] = useState(false)
   const [viewMode, setViewMode] = useState<'grid' | 'scroll'>('grid')
 
   const loadAssets = async () => {
@@ -392,14 +396,32 @@ export const ProjectAssetManager: React.FC<ProjectAssetManagerProps> = ({
                     <ScrollText className="h-4 w-4" />
                   </Button>
                 </div>
-                <Button
-                  onClick={() => setShowUpload(true)}
-                  size="sm"
-                  className="flex items-center gap-2"
-                >
-                  <Plus className="h-4 w-4" />
-                  Adicionar Assets
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="sm"
+                      className="flex items-center gap-2"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Adicionar Assets
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => setShowUpload(true)}>
+                      <Video className="h-4 w-4 mr-2" />
+                      Vídeo Completo
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setShowThumbnailUpload(true)}>
+                      <Image className="h-4 w-4 mr-2" />
+                      Thumbnail
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setShowFramesUpload(true)}>
+                      <FileImage className="h-4 w-4 mr-2" />
+                      Frames/Screenshots
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <Badge variant="outline">
                   {assets.length} asset{assets.length !== 1 ? 's' : ''}
                 </Badge>
@@ -591,13 +613,38 @@ export const ProjectAssetManager: React.FC<ProjectAssetManagerProps> = ({
       </Dialog>
 
       {/* Asset Upload Modal */}
-      <ProjectAssetUpload
+      <ProjectAssetUploadNew
         open={showUpload}
         onClose={() => setShowUpload(false)}
         project={project}
         onUploadComplete={() => {
           loadAssets() // Recarregar assets após upload
           setShowUpload(false)
+        }}
+        onAssetUpdate={() => {
+          loadAssets() // Apenas recarregar assets sem fechar modal
+        }}
+      />
+
+      {/* Thumbnail Upload Modal */}
+      <ThumbnailUpload
+        open={showThumbnailUpload}
+        onClose={() => setShowThumbnailUpload(false)}
+        project={project}
+        onUploadComplete={() => {
+          loadAssets() // Recarregar assets após upload
+          setShowThumbnailUpload(false)
+        }}
+      />
+
+      {/* Frames Upload Modal */}
+      <FramesUpload
+        open={showFramesUpload}
+        onClose={() => setShowFramesUpload(false)}
+        project={project}
+        onUploadComplete={() => {
+          loadAssets() // Recarregar assets após upload
+          setShowFramesUpload(false)
         }}
       />
     </>

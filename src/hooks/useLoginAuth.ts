@@ -1,27 +1,21 @@
-import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { UserService } from '@/services/userService'
 import type { User } from '@supabase/supabase-js'
 
-// Hook simples para login sem timeout nem verificações complexas
+// Hook simplificado para login nas páginas de autenticação
 export const useLoginAuth = () => {
   const checkAdminRole = async (user: User): Promise<boolean> => {
     try {
-      // Verificar na tabela admin_users se o usuário é admin
       const isAdmin = await UserService.isUserAdmin(user.email || '')
       
-      // Se não encontrou na tabela, verificar emails padrão (fallback)
       if (!isAdmin) {
-        const adminEmails = [
-          'admin@gumpfilmes.com',
-          'luiz@gumpfilmes.com',
-        ]
+        const adminEmails = ['admin@gumpfilmes.com', 'luiz@gumpfilmes.com']
         return adminEmails.includes(user.email || '')
       }
       
       return isAdmin
     } catch (error) {
-      console.error('Error checking admin role:', error)
+      console.error('Erro verificando admin role:', error)
       return false
     }
   }
@@ -42,8 +36,11 @@ export const useLoginAuth = () => {
           throw new Error('Acesso negado. Você não tem permissões de administrador.')
         }
         
-        // Atualizar último login
-        await UserService.updateLastSignIn(data.user.id)
+        try {
+          await UserService.updateLastSignIn(data.user.id)
+        } catch (updateError) {
+          console.warn('Erro atualizando último login:', updateError)
+        }
       }
 
       return { data, error: null }
@@ -59,7 +56,6 @@ export const useLoginAuth = () => {
       })
 
       if (error) throw error
-
       return { data, error: null }
     } catch (error) {
       return { data: null, error }

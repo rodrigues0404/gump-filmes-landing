@@ -91,6 +91,8 @@ export class UserService {
   // Verificar se é admin
   static async isUserAdmin(email: string): Promise<boolean> {
     try {
+      console.log('🔍 UserService.isUserAdmin chamado para:', email)
+      
       const { data, error } = await supabase
         .from('admin_users')
         .select('role, is_active')
@@ -98,10 +100,28 @@ export class UserService {
         .eq('is_active', true)
         .single()
 
-      if (error || !data) return false
-      return data.role === 'admin'
-    } catch {
-      return false
+      console.log('📊 Resultado query admin_users:', { data, error })
+
+      if (error || !data) {
+        console.log('⚠️ Não encontrado na tabela admin_users, usando fallback')
+        // Fallback para emails hardcoded se não encontrar na base
+        const adminEmails = ['admin@gumpfilmes.com', 'luiz@gumpfilmes.com']
+        const fallbackResult = adminEmails.includes(email)
+        console.log('📧 Resultado fallback:', fallbackResult)
+        return fallbackResult
+      }
+      
+      const isAdmin = data.role === 'admin'
+      console.log('✅ Admin status do banco:', isAdmin)
+      return isAdmin
+    } catch (error) {
+      console.error('❌ Error in UserService.isUserAdmin:', error)
+      console.log('🔄 Usando fallback devido ao erro')
+      // Fallback para emails hardcoded em caso de erro
+      const adminEmails = ['admin@gumpfilmes.com', 'luiz@gumpfilmes.com']
+      const fallbackResult = adminEmails.includes(email)
+      console.log('📧 Resultado fallback após erro:', fallbackResult)
+      return fallbackResult
     }
   }
 

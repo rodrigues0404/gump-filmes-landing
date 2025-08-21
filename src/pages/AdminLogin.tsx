@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
-import { useLoginAuth } from '@/hooks/useLoginAuth'
+import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,7 +17,7 @@ const AdminLogin = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [resetModalOpen, setResetModalOpen] = useState(false)
   
-  const { signIn, resetPassword } = useLoginAuth()
+  const { signIn, resetPassword } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -29,16 +29,20 @@ const AdminLogin = () => {
     setIsLoading(true)
 
     try {
-      const { error } = await signIn(email, password)
+      const { data, error } = await signIn(email, password)
       
       if (error) {
         setError(error.message || 'Erro ao fazer login')
-      } else {
+      } else if (data) {
+        // Login foi bem-sucedido - redirecionar imediatamente
+        console.log('Login successful, redirecting...')
         navigate(from, { replace: true })
+        return // Sair da função para não resetar loading
       }
     } catch (err) {
       setError('Erro inesperado ao fazer login')
     } finally {
+      // Só resetar loading se não houve sucesso
       setIsLoading(false)
     }
   }

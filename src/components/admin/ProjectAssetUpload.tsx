@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
 import { 
   Upload, 
   Video, 
@@ -7,7 +7,8 @@ import {
   X,
   Plus,
   Check,
-  Link
+  Link,
+  Wand2
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -23,6 +24,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { SimpleFileUpload } from './SimpleFileUpload'
+import { AutoThumbnailGenerator } from './AutoThumbnailGenerator'
 import { ProjectService } from '@/services/projectService'
 import { useToast } from '@/hooks/use-toast'
 import type { Project } from '@/types/database'
@@ -57,6 +59,12 @@ export const ProjectAssetUpload: React.FC<ProjectAssetUploadProps> = ({
     frame: { url: '', title: '' },
     thumbnail: { url: '', title: '' }
   })
+  
+  // Modal separado para o gerador de thumbnail
+  const [thumbnailModalOpen, setThumbnailModalOpen] = useState(false)
+  
+  // Debug: log quando o componente renderiza
+  console.log('🔄 ProjectAssetUpload renderizou - thumbnailModalOpen:', thumbnailModalOpen)
   
   const { toast } = useToast()
 
@@ -117,6 +125,35 @@ export const ProjectAssetUpload: React.FC<ProjectAssetUploadProps> = ({
       toast({
         title: 'Erro',
         description: error instanceof Error ? error.message : 'Erro ao adicionar URL',
+        variant: 'destructive'
+      })
+    }
+  }
+
+  // Função para lidar com thumbnail gerado automaticamente
+  const handleThumbnailGenerated = async (thumbnailUrl: string, source: string) => {
+    try {
+      // Adicionar thumbnail gerado como URL
+      await ProjectService.addThumbnailUrl(
+        project.id, 
+        thumbnailUrl, 
+        `Thumbnail automático (${source.toUpperCase()})`
+      )
+
+      toast({
+        title: 'Thumbnail gerado!',
+        description: `Thumbnail criado via ${source.toUpperCase()} e adicionado ao projeto`,
+      })
+
+      // Mudar para a aba de thumbnail para mostrar o resultado
+      setActiveTab('thumbnail')
+      
+      // Atualizar o componente pai se necessário
+      onUploadComplete?.()
+    } catch (error) {
+      toast({
+        title: 'Erro',
+        description: 'Falha ao salvar thumbnail gerado',
         variant: 'destructive'
       })
     }
@@ -206,6 +243,12 @@ export const ProjectAssetUpload: React.FC<ProjectAssetUploadProps> = ({
 
   const handleClose = () => {
     setUploadedAssets({ videos: [], frames: [], thumbnails: [] })
+    setThumbnailModalOpen(false)
+    setUrlInputs({
+      video: { url: '', title: '' },
+      frame: { url: '', title: '' },
+      thumbnail: { url: '', title: '' }
+    })
     onClose()
   }
 
@@ -315,21 +358,44 @@ export const ProjectAssetUpload: React.FC<ProjectAssetUploadProps> = ({
                         </div>
                       </div>
                       
-                      <Button 
-                        onClick={() => addAssetUrl('video')}
-                        className="w-full"
-                        disabled={!urlInputs.video.url.trim()}
-                        size="sm"
-                      >
-                        <Plus className="h-4 w-4 mr-2" />
-                        Adicionar URL do Vídeo
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button 
+                          onClick={() => addAssetUrl('video')}
+                          className="flex-1"
+                          disabled={!urlInputs.video.url.trim()}
+                          size="sm"
+                        >
+                          <Plus className="h-4 w-4 mr-2" />
+                          Adicionar URL
+                        </Button>
+                        
+                        {urlInputs.video.url.trim() && (
+                          <Button 
+                            onClick={() => {
+                              console.log('🎯 Abrindo modal de thumbnail!')
+                              setThumbnailModalOpen(true)
+                            }}
+                            variant="outline"
+                            size="sm"
+                            className="bg-orange-50 border-orange-200 text-orange-700 hover:bg-orange-100"
+                          >
+                            <Wand2 className="h-4 w-4 mr-2" />
+                            Gerar Thumb
+                          </Button>
+                        )}
+                        
+                        {/* Debug visual */}
+                        <div className="text-xs text-gray-500 mt-2">
+                          Debug: URL="{urlInputs.video.url}" | Modal Open={String(thumbnailModalOpen)}
+                        </div>
+                      </div>
 
                       <div className="text-xs text-muted-foreground">
                         <p>Suporta: YouTube, Vimeo, Dailymotion, links diretos para MP4, etc.</p>
                       </div>
                     </CardContent>
                   </Card>
+
                 </div>
               </TabsContent>
 
@@ -513,6 +579,28 @@ export const ProjectAssetUpload: React.FC<ProjectAssetUploadProps> = ({
           </Button>
         </div>
       </DialogContent>
+
+      {/* Modal do Gerador de Thumbnail */}
+      <Dialog open={thumbnailModalOpen} onOpenChange={setThumbnailModalOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>🎬 Gerador Automático de Thumbnails</DialogTitle>
+            <DialogDescription>
+              Gere thumbnails automaticamente a partir do vídeo: {urlInputs.video.url}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="mt-4">
+            <AutoThumbnailGenerator
+              videoUrl={urlInputs.video.url}
+              onThumbnailGenerated={(thumbnailUrl, source) => {
+                handleThumbnailGenerated(thumbnailUrl, source)
+                setThumbnailModalOpen(false) // Fechar modal após gerar
+              }}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   )
 }

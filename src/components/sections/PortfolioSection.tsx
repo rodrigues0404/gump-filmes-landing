@@ -13,8 +13,7 @@ export const PortfolioSection = ({ onProjectClick }: PortfolioSectionProps) => {
   const { ref, isVisible } = useScrollObserver({ triggerOnce: true })
   const { projects, loading, error } = useProjects({ 
     status: 'published',
-    featured: true,
-    limit: 6 
+    limit: 12 
   })
 
 
@@ -36,8 +35,8 @@ export const PortfolioSection = ({ onProjectClick }: PortfolioSectionProps) => {
           />
         </div>
         <div className="container mx-auto px-4 relative z-10">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12 font-quantico px-2">Nossos Principais Filmes</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12 font-quantico px-2">Nosso Portfolio</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             {[...Array(6)].map((_, i) => (
               <div
                 key={i}
@@ -68,7 +67,7 @@ export const PortfolioSection = ({ onProjectClick }: PortfolioSectionProps) => {
           />
         </div>
         <div className="container mx-auto px-4 relative z-10">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12 font-quantico px-2">Nossos Principais Filmes</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12 font-quantico px-2">Nosso Portfolio</h2>
           <div className="text-center text-muted-foreground">
             <p>Erro ao carregar projetos: {error}</p>
           </div>
@@ -94,13 +93,13 @@ export const PortfolioSection = ({ onProjectClick }: PortfolioSectionProps) => {
         />
       </div>
       <div className="container mx-auto px-4 relative z-10">
-        <h2 className="section-title mb-12 font-quantico">Nossos Principais Filmes</h2>
+        <h2 className="section-title mb-12 font-quantico">Nosso Portfolio</h2>
         {projects.length === 0 ? (
           <div className="text-center text-muted-foreground">
             <p>Nenhum projeto encontrado.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             {projects.map((project) => (
               <ProjectCard
                 key={project.id}

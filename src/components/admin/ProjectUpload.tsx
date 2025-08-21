@@ -7,10 +7,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Upload, X, Video, Image, FileImage, ChevronDown, Sparkles, Link, Plus } from 'lucide-react'
+import { Upload, X, Video, Image, FileImage, ChevronDown, Sparkles, Link, Plus, Wand2 } from 'lucide-react'
 import { ProjectService } from '@/services/projectService'
 import { useToast } from '@/hooks/use-toast'
 import { DescriptionGenerator } from './DescriptionGenerator'
+import { AutoThumbnailGenerator } from './AutoThumbnailGenerator'
 
 interface FileWithPreview extends File {
   preview?: string
@@ -38,6 +39,7 @@ export const ProjectUpload = () => {
   const [assetUrls, setAssetUrls] = useState<AssetUrl[]>([])
   const [uploading, setUploading] = useState(false)
   const [showAIGenerator, setShowAIGenerator] = useState(false)
+  const [showThumbnailGenerator, setShowThumbnailGenerator] = useState(false)
   const [urlInputs, setUrlInputs] = useState({
     video: { url: '', title: '' },
     frame: { url: '', title: '' },
@@ -98,9 +100,15 @@ export const ProjectUpload = () => {
 
   // Adicionar URL de asset
   const addAssetUrl = (type: 'video' | 'frame' | 'thumbnail') => {
+    console.log('🔍 addAssetUrl chamada com tipo:', type)
+    console.log('📊 Estado atual urlInputs:', urlInputs)
+    console.log('📊 Estado atual assetUrls:', assetUrls)
+    
     const input = urlInputs[type]
+    console.log('📝 Input para tipo', type, ':', input)
     
     if (!input.url.trim()) {
+      console.log('❌ URL vazia para tipo:', type)
       toast({
         title: 'Erro',
         description: 'URL é obrigatória',
@@ -109,10 +117,14 @@ export const ProjectUpload = () => {
       return
     }
 
+    console.log('🔗 Validando URL:', input.url.trim())
+    
     // Validar se é uma URL válida
     try {
-      new URL(input.url)
-    } catch {
+      const urlObj = new URL(input.url)
+      console.log('✅ URL válida:', urlObj.href)
+    } catch (error) {
+      console.log('❌ URL inválida:', input.url, 'Erro:', error)
       toast({
         title: 'Erro',
         description: 'URL inválida',
@@ -127,13 +139,41 @@ export const ProjectUpload = () => {
       title: input.title?.trim()
     }
 
-    setAssetUrls(prev => [...prev, newAsset])
+    console.log('📦 Novo asset criado:', newAsset)
+
+    setAssetUrls(prev => {
+      const updated = [...prev, newAsset]
+      console.log('📊 AssetUrls atualizado:', updated)
+      return updated
+    })
     
     // Limpar input
-    setUrlInputs(prev => ({
-      ...prev,
-      [type]: { url: '', title: '' }
-    }))
+    setUrlInputs(prev => {
+      const updated = {
+        ...prev,
+        [type]: { url: '', title: '' }
+      }
+      console.log('🧹 UrlInputs limpo:', updated)
+      return updated
+    })
+    
+    console.log('✅ addAssetUrl concluída com sucesso')
+  }
+
+  // Callback para quando um thumbnail é gerado automaticamente
+  const handleThumbnailGenerated = (thumbnailUrl: string, source: string) => {
+    const newAsset: AssetUrl = {
+      type: 'thumbnail',
+      url: thumbnailUrl,
+      title: `Thumbnail automático (${source})`
+    }
+
+    setAssetUrls(prev => [...prev, newAsset])
+    
+    toast({
+      title: 'Thumbnail adicionado!',
+      description: `Thumbnail gerado via ${source.toUpperCase()} adicionado aos assets`,
+    })
   }
 
   // Remover URL de asset
@@ -211,6 +251,7 @@ export const ProjectUpload = () => {
       })
       setFiles([])
       setAssetUrls([])
+      setShowThumbnailGenerator(false)
       setUrlInputs({
         video: { url: '', title: '' },
         frame: { url: '', title: '' },
@@ -447,6 +488,9 @@ export const ProjectUpload = () => {
               {/* Seção de URLs */}
               <div className="mt-6">
                 <h4 className="text-md font-semibold mb-4">Adicionar Links Externos</h4>
+                <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                  🚀 DEBUG: Seção de Links Externos carregada com sucesso!
+                </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* URLs de vídeos */}
@@ -456,10 +500,15 @@ export const ProjectUpload = () => {
                       <Input
                         placeholder="https://vimeo.com/video-id"
                         value={urlInputs.video.url}
-                        onChange={(e) => setUrlInputs(prev => ({
-                          ...prev,
-                          video: { ...prev.video, url: e.target.value }
-                        }))}
+                        onChange={(e) => {
+                          console.log('🎬 Input vídeo URL mudou para:', e.target.value)
+                          console.log('🎬 URL trimmed:', e.target.value.trim())
+                          console.log('🎬 Condição para mostrar botão:', !!e.target.value.trim())
+                          setUrlInputs(prev => ({
+                            ...prev,
+                            video: { ...prev.video, url: e.target.value }
+                          }))
+                        }}
                       />
                       <Input
                         placeholder="Título do vídeo (opcional)"
@@ -469,16 +518,41 @@ export const ProjectUpload = () => {
                           video: { ...prev.video, title: e.target.value }
                         }))}
                       />
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => addAssetUrl('video')}
-                        className="w-full"
-                      >
-                        <Plus className="h-4 w-4 mr-2" />
-                        Adicionar Vídeo
-                      </Button>
+                      <div className="flex space-x-2">
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => {
+                            console.log('🎬 Botão "Adicionar Vídeo" clicado!')
+                            addAssetUrl('video')
+                          }}
+                          className="flex-1"
+                        >
+                          <Plus className="h-4 w-4 mr-2" />
+                          Adicionar Vídeo
+                        </Button>
+                        {urlInputs.video.url.trim() && (
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => {
+                              console.log('🎯 Botão Gerar Thumb clicado!')
+                              console.log('🎯 showThumbnailGenerator atual:', showThumbnailGenerator)
+                              setShowThumbnailGenerator(!showThumbnailGenerator)
+                            }}
+                            className="bg-orange-50 border-orange-200 text-orange-700 hover:bg-orange-100"
+                          >
+                            <Wand2 className="h-4 w-4 mr-2" />
+                            Gerar Thumb
+                          </Button>
+                        )}
+                        {/* Debug: sempre mostrar estado */}
+                        <div className="text-xs text-gray-500 mt-1">
+                          Debug: URL="{urlInputs.video.url}" | Trimmed="{urlInputs.video.url.trim()}" | Show={String(!!urlInputs.video.url.trim())}
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -506,7 +580,10 @@ export const ProjectUpload = () => {
                         type="button" 
                         variant="outline" 
                         size="sm"
-                        onClick={() => addAssetUrl('frame')}
+                        onClick={() => {
+                          console.log('🖼️ Botão "Adicionar Frame" clicado!')
+                          addAssetUrl('frame')
+                        }}
                         className="w-full"
                       >
                         <Plus className="h-4 w-4 mr-2" />
@@ -539,7 +616,10 @@ export const ProjectUpload = () => {
                         type="button" 
                         variant="outline" 
                         size="sm"
-                        onClick={() => addAssetUrl('thumbnail')}
+                        onClick={() => {
+                          console.log('🖼️ Botão "Adicionar Thumbnail" clicado!')
+                          addAssetUrl('thumbnail')
+                        }}
                         className="w-full"
                       >
                         <Plus className="h-4 w-4 mr-2" />
@@ -549,6 +629,16 @@ export const ProjectUpload = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Gerador Automático de Thumbnail */}
+              {showThumbnailGenerator && urlInputs.video.url.trim() && (
+                <div className="mt-6">
+                  <AutoThumbnailGenerator
+                    videoUrl={urlInputs.video.url}
+                    onThumbnailGenerated={handleThumbnailGenerated}
+                  />
+                </div>
+              )}
 
               {/* Preview das URLs adicionadas */}
               {assetUrls.length > 0 && (

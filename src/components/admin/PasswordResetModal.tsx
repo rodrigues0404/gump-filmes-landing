@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLoginAuth } from '@/hooks/useLoginAuth'
+import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -32,7 +32,7 @@ export const PasswordResetModal = ({
   const [success, setSuccess] = useState('')
   const [error, setError] = useState('')
   
-  const { resetPassword } = useLoginAuth()
+  const { resetPassword } = useAuth()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

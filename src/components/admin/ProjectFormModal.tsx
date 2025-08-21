@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { X, Save, Loader2 } from 'lucide-react'
+import { X, Save, Loader2, Sparkles, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -19,6 +19,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { DescriptionGenerator } from './DescriptionGenerator'
+import { useToast } from '@/hooks/use-toast'
 import type { Project, Category, ProjectInsert, ProjectUpdate } from '@/types/database'
 
 interface ProjectFormModalProps {
@@ -54,7 +57,9 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
   const [toolsInput, setToolsInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [showAIGenerator, setShowAIGenerator] = useState(false)
 
+  const { toast } = useToast()
   const isEditing = !!project
 
   useEffect(() => {
@@ -254,13 +259,46 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="description">Descrição</Label>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="description">Descrição</Label>
+              <Collapsible open={showAIGenerator} onOpenChange={setShowAIGenerator}>
+                <CollapsibleTrigger asChild>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    className="text-[#FF8000] border-[#FF8000] hover:bg-[#FF8000] hover:text-white"
+                  >
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Gerar com IA
+                    <ChevronDown className={`h-4 w-4 ml-2 transition-transform ${showAIGenerator ? 'rotate-180' : ''}`} />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-4">
+                  <DescriptionGenerator
+                    currentDescription={formData.description}
+                    projectTitle={formData.title}
+                    clientCompany={formData.client}
+                    category={formData.category}
+                    onDescriptionSelect={(description) => {
+                      setFormData(prev => ({ ...prev, description }))
+                      setShowAIGenerator(false)
+                      toast({
+                        title: 'Descrição aplicada!',
+                        description: 'A descrição foi atualizada com sucesso.',
+                      })
+                    }}
+                  />
+                </CollapsibleContent>
+              </Collapsible>
+            </div>
+            
             <Textarea
               id="description"
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-              placeholder="Descrição do projeto..."
+              placeholder="Descrição do projeto... (Digite uma descrição base e use o botão 'Gerar com IA' para otimizar)"
               rows={3}
             />
           </div>

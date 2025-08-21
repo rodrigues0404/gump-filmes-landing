@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { useAdminAuth } from '@/hooks/useAdminAuth'
+import { useAuth } from '@/contexts/AuthContext'
 import { UserService, type AdminUserProfile } from '@/services/userService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -45,7 +45,7 @@ const AdminUsers = () => {
   const [resetModalOpen, setResetModalOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null)
   
-  const { isAdmin } = useAdminAuth()
+  const { isAdmin } = useAuth()
 
   useEffect(() => {
     if (isAdmin) {
