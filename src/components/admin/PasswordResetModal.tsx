@@ -124,7 +124,7 @@ export const PasswordResetModal = ({
                 setError('')
                 setSuccess('')
               }}
-              placeholder="usuario@gumpfilmes.com"
+              placeholder="usuario@gumpfilmes.com.br"
               required
               disabled={isLoading || !!success}
             />

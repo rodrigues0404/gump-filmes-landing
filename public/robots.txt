@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://gumpfilmes.com/sitemap.xml
+Sitemap: https://gumpfilmes.com.br/sitemap.xml
 
 # Block admin and test pages
 Disallow: /admin/
@@ -19,4 +19,4 @@ Allow: /orcamento/
 Crawl-delay: 1
 
 # Additional directives
-Host: https://gumpfilmes.com
+Host: https://gumpfilmes.com.br

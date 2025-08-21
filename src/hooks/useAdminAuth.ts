@@ -36,7 +36,7 @@ export const useAdminAuth = (options?: { enableTimeout?: boolean }) => {
       const isAdmin = await UserService.isUserAdmin(user.email || '')
       
       if (!isAdmin) {
-        const adminEmails = ['admin@gumpfilmes.com', 'luiz@gumpfilmes.com']
+        const adminEmails = ['admin@gumpfilmes.com.br', 'luiz@gumpfilmes.com.br']
         return adminEmails.includes(user.email || '')
       }
       
@@ -99,18 +99,32 @@ export const useAdminAuth = (options?: { enableTimeout?: boolean }) => {
 
     let subscription: any = null
 
-    // Inicialização simplificada
-    const initializeAuth = async () => {
+    // Inicialização otimizada sem bloqueio
+    const initializeAuth = () => {
       try {
-        const { data: { session }, error } = await supabase.auth.getSession()
-        
-        if (error && isTokenCorrupted(error)) {
-          await clearCorruptedSession()
-          safeSetAuthState({ user: null, loading: false, isAdmin: false, error: null })
-          return
-        }
+        // Setup listener primeiro
+        const { data } = supabase.auth.onAuthStateChange(handleAuthChange)
+        subscription = data.subscription
 
-        await processSession(session)
+        // Obter sessão de forma não-bloqueante
+        supabase.auth.getSession().then(({ data: { session }, error }) => {
+          if (!mounted.current) return
+
+          if (error && isTokenCorrupted(error)) {
+            clearCorruptedSession()
+            safeSetAuthState({ user: null, loading: false, isAdmin: false, error: null })
+            return
+          }
+
+          // Processar sessão sem await
+          if (session) {
+            processSession(session)
+          } else {
+            safeSetAuthState({ user: null, loading: false, isAdmin: false, error: null })
+          }
+        }).finally(() => {
+          initializingRef.current = false
+        })
       } catch (error) {
         console.error('Erro na inicialização auth:', error)
         safeSetAuthState({
@@ -119,27 +133,18 @@ export const useAdminAuth = (options?: { enableTimeout?: boolean }) => {
           isAdmin: false,
           error: 'Erro na verificação de autenticação'
         })
-      } finally {
         initializingRef.current = false
       }
     }
 
-    // Setup listener ANTES da inicialização para capturar mudanças
-    const { data } = supabase.auth.onAuthStateChange(handleAuthChange)
-    subscription = data.subscription
-
-    // Inicializar após setup do listener
+    // Inicializar sincronamente
     initializeAuth()
-
-    // Timeout desabilitado - autenticação está funcionando corretamente
-    const safetyTimeout = null
 
     // Cleanup
     return () => {
       mounted.current = false
       initializingRef.current = false
       if (subscription) subscription.unsubscribe()
-      if (safetyTimeout) clearTimeout(safetyTimeout)
     }
   }, [])
 

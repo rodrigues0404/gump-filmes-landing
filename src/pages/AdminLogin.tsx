@@ -86,7 +86,7 @@ const AdminLogin = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@gumpfilmes.com"
+                  placeholder="admin@gumpfilmes.com.br"
                   required
                   disabled={isLoading}
                 />

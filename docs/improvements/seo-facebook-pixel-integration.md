@@ -29,7 +29,7 @@
 ```typescript
 // src/hooks/useSEOSettings.ts
 const STATIC_CONFIG = {
-  baseUrl: 'https://gumpfilmes.com',
+  baseUrl: 'https://gumpfilmes.com.br',
   language: 'pt-BR',
   country: 'BR',
   region: 'BR-RJ', // Alterado de SP para RJ conforme solicitado
@@ -69,7 +69,7 @@ const STATIC_CONFIG = {
   "@context": "https://schema.org",
   "@type": "VideoProductionCompany",
   "name": "Gump Filmes",
-  "url": "https://gumpfilmes.com",
+  "url": "https://gumpfilmes.com.br",
   "address": {
     "@type": "PostalAddress",
     "addressCountry": "BR",
@@ -119,7 +119,7 @@ Allow: /portfolio/
 Allow: /orcamento/
 Disallow: /admin/
 Disallow: /test/
-Sitemap: https://gumpfilmes.com/sitemap.xml
+Sitemap: https://gumpfilmes.com.br/sitemap.xml
 ```
 
 #### **`/public/sitemap.xml`**
@@ -127,10 +127,10 @@ Sitemap: https://gumpfilmes.com/sitemap.xml
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://gumpfilmes.com/</loc>
+    <loc>https://gumpfilmes.com.br/</loc>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://gumpfilmes.com/og-image.png</image:loc>
+      <image:loc>https://gumpfilmes.com.br/og-image.png</image:loc>
     </image:image>
   </url>
 </urlset>

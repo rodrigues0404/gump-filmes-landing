@@ -31,7 +31,7 @@ interface StaticSEOConfig {
 
 // Configurações estáticas (não alterar via admin)
 const STATIC_CONFIG: StaticSEOConfig = {
-  baseUrl: 'https://gumpfilmes.com',
+  baseUrl: 'https://gumpfilmes.com.br',
   language: 'pt-BR',
   country: 'BR',
   region: 'BR-RJ',

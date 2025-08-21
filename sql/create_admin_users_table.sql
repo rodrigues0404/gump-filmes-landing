@@ -71,23 +71,23 @@ CREATE TRIGGER update_admin_users_updated_at
 INSERT INTO admin_users (id, email, full_name, role, email_confirmed_at)
 SELECT 
   gen_random_uuid(),
-  'admin@gumpfilmes.com',
+  'admin@gumpfilmes.com.br',
   'Administrador Principal',
   'admin',
   timezone('utc'::text, now())
 WHERE NOT EXISTS (
-  SELECT 1 FROM admin_users WHERE email = 'admin@gumpfilmes.com'
+  SELECT 1 FROM admin_users WHERE email = 'admin@gumpfilmes.com.br'
 );
 
 INSERT INTO admin_users (id, email, full_name, role, email_confirmed_at)
 SELECT 
   gen_random_uuid(),
-  'luiz@gumpfilmes.com',
+  'luiz@gumpfilmes.com.br',
   'Luiz Fabiano',
   'admin',
   timezone('utc'::text, now())
 WHERE NOT EXISTS (
-  SELECT 1 FROM admin_users WHERE email = 'luiz@gumpfilmes.com'
+  SELECT 1 FROM admin_users WHERE email = 'luiz@gumpfilmes.com.br'
 );
 
 -- Comentários para documentação

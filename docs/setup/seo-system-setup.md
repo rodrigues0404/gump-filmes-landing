@@ -11,7 +11,7 @@ Sistema SEO híbrido que combina configurações estáticas (protegidas) com con
 
 ```typescript
 const STATIC_CONFIG = {
-  baseUrl: 'https://gumpfilmes.com',
+  baseUrl: 'https://gumpfilmes.com.br',
   language: 'pt-BR',
   country: 'BR',
   region: 'BR-RJ',
@@ -74,7 +74,7 @@ Disallow: /admin/
 Disallow: /test/
 Disallow: /*?debug=*
 Disallow: /*?utm_*
-Sitemap: https://gumpfilmes.com/sitemap.xml
+Sitemap: https://gumpfilmes.com.br/sitemap.xml
 ```
 
 #### `/public/sitemap.xml`:
@@ -83,12 +83,12 @@ Sitemap: https://gumpfilmes.com/sitemap.xml
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://gumpfilmes.com/</loc>
+    <loc>https://gumpfilmes.com.br/</loc>
     <lastmod>2024-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://gumpfilmes.com/og-image.png</image:loc>
+      <image:loc>https://gumpfilmes.com.br/og-image.png</image:loc>
       <image:title>Gump Filmes - Produtora Audiovisual</image:title>
     </image:image>
   </url>
@@ -109,7 +109,7 @@ Sitemap: https://gumpfilmes.com/sitemap.xml
 <meta property="og:title" content="..."/>
 <meta property="og:description" content="..."/>
 <meta property="og:image" content="/og-image.png"/>
-<meta property="og:url" content="https://gumpfilmes.com"/>
+<meta property="og:url" content="https://gumpfilmes.com.br"/>
 
 <!-- Twitter Cards -->
 <meta name="twitter:card" content="summary_large_image"/>
@@ -124,7 +124,7 @@ Sitemap: https://gumpfilmes.com/sitemap.xml
   "@type": "VideoProductionCompany",
   "name": "Gump Filmes",
   "description": "...",
-  "url": "https://gumpfilmes.com",
+  "url": "https://gumpfilmes.com.br",
   "sameAs": [
     "https://instagram.com/gumpfilmes",
     "https://linkedin.com/company/gumpfilmes"

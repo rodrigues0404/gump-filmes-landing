@@ -42,44 +42,56 @@ const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   
   const mounted = useRef(true)
   const initialized = useRef(false)
+  const adminCache = useRef<Map<string, { isAdmin: boolean; timestamp: number }>>(new Map())
 
-  // Função para verificar admin role
+  // Função para verificar admin role com cache inteligente
   const checkAdminRole = useCallback(async (user: User): Promise<boolean> => {
+    const email = user.email || ''
+    const now = Date.now()
+    const CACHE_DURATION = 5 * 60 * 1000 // 5 minutos
+    
+    // Verificar cache primeiro
+    const cached = adminCache.current.get(email)
+    if (cached && (now - cached.timestamp) < CACHE_DURATION) {
+      console.log('✅ Admin status recuperado do cache:', cached.isAdmin)
+      return cached.isAdmin
+    }
+    
     try {
-      console.log('🔍 Verificando permissões admin para:', user.email)
+      console.log('🔍 Verificando permissões admin para:', email)
       
-      // Primeiro, verificar emails hardcoded (mais rápido)
+      // Emails hardcoded têm prioridade (instantâneo)
       const adminEmails = [
-        'admin@gumpfilmes.com',
-        'luiz@gumpfilmes.com',
+        'admin@gumpfilmes.com.br',
+        'luiz@gumpfilmes.com.br',
       ]
       
-      if (adminEmails.includes(user.email || '')) {
+      if (adminEmails.includes(email)) {
         console.log('✅ Admin confirmado via emails hardcoded')
+        adminCache.current.set(email, { isAdmin: true, timestamp: now })
         return true
       }
       
-      console.log('🔍 Verificando no banco de dados...')
-      
-      // Timeout para evitar travamento
+      // Verificação rápida no banco (timeout de 2s)
       const timeoutPromise = new Promise<boolean>((_, reject) => {
-        setTimeout(() => reject(new Error('Timeout na verificação admin')), 3000)
+        setTimeout(() => reject(new Error('Timeout')), 2000)
       })
       
-      const adminCheckPromise = UserService.isUserAdmin(user.email || '')
-      
+      const adminCheckPromise = UserService.isUserAdmin(email)
       const isAdmin = await Promise.race([adminCheckPromise, timeoutPromise])
       
       console.log('✅ Admin status do banco:', isAdmin)
+      adminCache.current.set(email, { isAdmin, timestamp: now })
       return isAdmin
     } catch (error) {
-      console.error('❌ Erro verificando admin role:', error)
-      console.log('🔄 Usando fallback para emails hardcoded')
+      console.warn('⚠️ Fallback para emails hardcoded:', error)
       
-      // Fallback para emails hardcoded
-      const adminEmails = ['admin@gumpfilmes.com', 'luiz@gumpfilmes.com']
-      const fallbackResult = adminEmails.includes(user.email || '')
-      console.log('📧 Resultado fallback:', fallbackResult)
+      // Fallback instantâneo para emails conhecidos
+      const adminEmails = ['admin@gumpfilmes.com.br', 'luiz@gumpfilmes.com.br']
+      const fallbackResult = adminEmails.includes(email)
+      
+      // Cache result negativo por menos tempo (1 minuto)
+      adminCache.current.set(email, { isAdmin: fallbackResult, timestamp: now - (CACHE_DURATION - 60000) })
       return fallbackResult
     }
   }, [])
@@ -305,38 +317,49 @@ const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [processSession])
 
-  // Inicialização do contexto seguindo melhores práticas do Supabase
+  // Inicialização otimizada seguindo melhores práticas do Supabase v2
   useEffect(() => {
     if (initialized.current) return
     initialized.current = true
     mounted.current = true
 
     let subscription: any = null
-    let timeoutId: NodeJS.Timeout
 
-    const initializeAuth = async () => {
+    const initializeAuth = () => {
       try {
-        console.log('🚀 Inicializando contexto de autenticação...')
+        console.log('🚀 Inicializando contexto de autenticação (otimizado)...')
         
         // 1. Setup listener primeiro para capturar todas as mudanças
         const { data } = supabase.auth.onAuthStateChange(handleAuthChange)
         subscription = data.subscription
 
-        // 2. Obter sessão de forma simples e direta
-        const { data: { session }, error } = await supabase.auth.getSession()
-        
-        if (error) {
-          console.error('❌ Erro obtendo sessão:', error)
-          setUser(null)
-          setSession(null)
-          setIsAdmin(false)
-          setError(null)
-          setLoading(false)
-          return
-        }
+        // 2. Obter sessão IMEDIATAMENTE sem await (v2 best practice)
+        // getSession() retorna instantaneamente a sessão do localStorage
+        supabase.auth.getSession().then(({ data: { session }, error }) => {
+          if (!mounted.current) return
+          
+          if (error) {
+            console.error('❌ Erro obtendo sessão:', error)
+            setUser(null)
+            setSession(null)
+            setIsAdmin(false)
+            setError(null)
+            setLoading(false)
+            return
+          }
 
-        // 3. Processar sessão
-        await processSession(session)
+          // 3. Processar sessão de forma não-bloqueante
+          if (session) {
+            processSession(session)
+          } else {
+            // Não há sessão - parar loading imediatamente
+            setUser(null)
+            setSession(null)
+            setIsAdmin(false)
+            setError(null)
+            setLoading(false)
+          }
+        })
       } catch (error) {
         console.error('❌ Erro na inicialização do auth context:', error)
         setUser(null)
@@ -347,18 +370,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
     }
 
-    // Timeout de segurança - força parar o loading após 5 segundos
-    timeoutId = setTimeout(() => {
-      if (loading && mounted.current) {
-        console.warn('⏰ Timeout de autenticação - forçando parada do loading')
-        setLoading(false)
-        setUser(null)
-        setSession(null)
-        setIsAdmin(false)
-        setError(null)
-      }
-    }, 5000)
-
+    // Inicializar sincronamente (sem await)
     initializeAuth()
 
     // Cleanup
@@ -367,11 +379,8 @@ const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (subscription) {
         subscription.unsubscribe()
       }
-      if (timeoutId) {
-        clearTimeout(timeoutId)
-      }
     }
-  }, [handleAuthChange, processSession, loading])
+  }, [handleAuthChange, processSession])
 
   const value: AuthContextType = {
     user,

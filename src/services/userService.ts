@@ -105,7 +105,7 @@ export class UserService {
       if (error || !data) {
         console.log('⚠️ Não encontrado na tabela admin_users, usando fallback')
         // Fallback para emails hardcoded se não encontrar na base
-        const adminEmails = ['admin@gumpfilmes.com', 'luiz@gumpfilmes.com']
+        const adminEmails = ['admin@gumpfilmes.com.br', 'luiz@gumpfilmes.com.br']
         const fallbackResult = adminEmails.includes(email)
         console.log('📧 Resultado fallback:', fallbackResult)
         return fallbackResult
@@ -118,7 +118,7 @@ export class UserService {
       console.error('❌ Error in UserService.isUserAdmin:', error)
       console.log('🔄 Usando fallback devido ao erro')
       // Fallback para emails hardcoded em caso de erro
-      const adminEmails = ['admin@gumpfilmes.com', 'luiz@gumpfilmes.com']
+      const adminEmails = ['admin@gumpfilmes.com.br', 'luiz@gumpfilmes.com.br']
       const fallbackResult = adminEmails.includes(email)
       console.log('📧 Resultado fallback após erro:', fallbackResult)
       return fallbackResult

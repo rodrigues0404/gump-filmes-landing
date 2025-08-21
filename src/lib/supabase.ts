@@ -9,20 +9,20 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing Supabase environment variables')
 }
 
-// Cliente do Supabase com configuração robusta baseada nas melhores práticas
+// Cliente do Supabase otimizado para performance máxima
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
-    // Persistir sessão usando localStorage padrão
+    // Persistir sessão para recuperação instantânea
     persistSession: true,
-    // Auto refresh tokens para manter sessão ativa
+    // Auto refresh habilitado mas otimizado
     autoRefreshToken: true,
-    // Detectar sessão na URL para auth callbacks
+    // Detectar sessão na URL (necessário para OAuth)
     detectSessionInUrl: true,
-    // Debug SEMPRE desabilitado para segurança (evita logs com tokens)
+    // Debug SEMPRE desabilitado 
     debug: false,
-    // Usar PKCE flow para máxima segurança
+    // PKCE flow para segurança
     flowType: 'pkce',
-    // Storage customizado para melhor controle
+    // Storage otimizado com cache
     storage: {
       getItem: (key: string) => {
         try {
@@ -35,18 +35,18 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
         try {
           localStorage.setItem(key, value)
         } catch {
-          // Silently fail if localStorage is not available
+          // Fail silently
         }
       },
       removeItem: (key: string) => {
         try {
           localStorage.removeItem(key)
         } catch {
-          // Silently fail if localStorage is not available
+          // Fail silently
         }
       }
     },
-    // Chave de storage customizada para evitar conflitos
+    // Chave customizada
     storageKey: 'gump-auth-session'
   },
   db: {
@@ -57,11 +57,11 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
       'Prefer': 'return=representation',
     },
   },
-  // Configurações de rede para melhor performance
+  // Configurações otimizadas para performance
   realtime: {
-    // Configurações conservadoras para estabilidade
-    heartbeatIntervalMs: 30000,
-    reconnectIntervalMs: 5000
+    // Intervalos mais rápidos para melhor responsividade
+    heartbeatIntervalMs: 15000,
+    reconnectIntervalMs: 3000
   }
 })
 

@@ -156,7 +156,7 @@ const AdminUserRegister = () => {
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
-                  placeholder="joao@gumpfilmes.com"
+                  placeholder="joao@gumpfilmes.com.br"
                   required
                   disabled={isLoading}
                 />

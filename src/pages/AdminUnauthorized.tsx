@@ -50,10 +50,10 @@ const AdminUnauthorized = () => {
               <p className="text-xs text-gray-500 text-center">
                 Para solicitar acesso administrativo, entre em contato através do email:{' '}
                 <a 
-                  href="mailto:admin@gumpfilmes.com" 
+                  href="mailto:admin@gumpfilmes.com.br" 
                   className="text-blue-600 hover:underline"
                 >
-                  admin@gumpfilmes.com
+                  admin@gumpfilmes.com.br
                 </a>
               </p>
             </div>

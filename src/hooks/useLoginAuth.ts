@@ -9,7 +9,7 @@ export const useLoginAuth = () => {
       const isAdmin = await UserService.isUserAdmin(user.email || '')
       
       if (!isAdmin) {
-        const adminEmails = ['admin@gumpfilmes.com', 'luiz@gumpfilmes.com']
+        const adminEmails = ['admin@gumpfilmes.com.br', 'luiz@gumpfilmes.com.br']
         return adminEmails.includes(user.email || '')
       }
       

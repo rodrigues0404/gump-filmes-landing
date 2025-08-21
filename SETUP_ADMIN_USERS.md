@@ -16,14 +16,14 @@ O sistema de autenticação admin estava travando na tela "Verificando autentica
 - Adicionadas constraints apropriadas
 
 ### 2. ✅ Usuários Admin Criados
-- `admin@gumpfilmes.com` - Administrador Gump Filmes
-- `luiz@gumpfilmes.com` - Luiz Fabiano
+- `admin@gumpfilmes.com.br` - Administrador Gump Filmes
+- `luiz@gumpfilmes.com.br` - Luiz Fabiano
 
 ## Como Usar o Sistema Admin AGORA
 
 ### Para Primeiro Acesso:
 1. Acesse `/admin/users/register` 
-2. Registre-se com um dos emails admin: `admin@gumpfilmes.com` ou `luiz@gumpfilmes.com`
+2. Registre-se com um dos emails admin: `admin@gumpfilmes.com.br` ou `luiz@gumpfilmes.com.br`
 3. Confirme o email se necessário (pode aparecer na pasta spam)
 4. Faça login em `/admin/login`
 
@@ -33,7 +33,7 @@ O sistema funciona em duas camadas:
 2. **Tabela admin_users** - Define quem tem acesso admin
 
 ### Fallback de Segurança:
-Mesmo que a tabela admin_users falhe, os emails `admin@gumpfilmes.com` e `luiz@gumpfilmes.com` são reconhecidos como admin (hardcoded no código).
+Mesmo que a tabela admin_users falhe, os emails `admin@gumpfilmes.com.br` e `luiz@gumpfilmes.com.br` são reconhecidos como admin (hardcoded no código).
 
 ## Estrutura da tabela criada:
 
@@ -98,7 +98,7 @@ SELECT * FROM admin_users;
 
 -- Adicionar usuário manualmente
 INSERT INTO admin_users (id, email, full_name, role)
-VALUES (gen_random_uuid(), 'teste@gumpfilmes.com', 'Usuário Teste', 'admin');
+VALUES (gen_random_uuid(), 'teste@gumpfilmes.com.br', 'Usuário Teste', 'admin');
 
 -- Verificar políticas
 SELECT * FROM pg_policies WHERE tablename = 'admin_users';
