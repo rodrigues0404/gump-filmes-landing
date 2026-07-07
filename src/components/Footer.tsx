@@ -1,9 +1,15 @@
-import { Instagram, Linkedin } from 'lucide-react'
+import { Instagram } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useScrollObserver } from '@/hooks/use-scroll-observer'
+import { useSiteSetting } from '@/hooks/useSiteSettings'
 
 export const Footer = () => {
   const { ref, isVisible } = useScrollObserver({ triggerOnce: true })
+  const { setting: socialLinks } = useSiteSetting<{
+    instagram?: string
+  }>('social_links')
+
+  const instagramUrl = socialLinks?.instagram || 'https://instagram.com/gumpfilmes'
 
   return (
     <footer
@@ -25,20 +31,12 @@ export const Footer = () => {
         </div>
         <div className="flex items-center gap-4">
           <a
-            href="#"
+            href={instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-primary transition-colors"
           >
             <Instagram className="h-5 w-5 sm:h-6 sm:w-6" />
-          </a>
-          <a
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-primary transition-colors"
-          >
-            <Linkedin className="h-5 w-5 sm:h-6 sm:w-6" />
           </a>
         </div>
       </div>

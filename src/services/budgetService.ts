@@ -20,6 +20,20 @@ export class BudgetService {
       .single()
 
     if (error) throw error
+
+    /*
+    // Enviar emails acionando a Edge Function de forma assíncrona
+    try {
+      supabase.functions.invoke('send-budget-emails', {
+        body: { record: budgetRequest }
+      }).catch(err => {
+        console.error('Erro assíncrono ao acionar Edge Function para envio de emails:', err)
+      })
+    } catch (emailError) {
+      console.error('Erro ao acionar Edge Function para envio de emails:', emailError)
+    }
+    */
+
     return budgetRequest
   }
 

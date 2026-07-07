@@ -29,11 +29,11 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
   }
 
   const defaultContentConfig = {
-    title: "O futuro da produção audiovisual chegou. Criatividade potencializada por IA encontra storytelling premiado",
-    subtitle: "Fazemos vídeos bons ficarem extraordinários",
+    title: "O vídeo certo aumenta suas vendas, fortalece sua marca e muda como o mercado te enxerga.",
+    subtitle: "Mais de 300 produções entregues para marcas como Ortobom, Direcional e Riva. Cada uma com processo claro, prazo cumprido e uma abordagem criativa que faz o filme ser único.",
     logo: "/logo.svg",
     buttons: {
-      primary: "Orçamento",
+      primary: "Quero fortalecer minha marca",
       secondary: "Portfólio"
     }
   }
@@ -180,45 +180,84 @@ export const HeroSection = ({ onOrcamentoClick }: HeroSectionProps) => {
               />
             </div>
             
-            {/* Subtítulo animado */}
-            <div
-              className="mb-4 animate-fade-in-up"
-              style={{ animationDelay: '0.2s' }}
-            >
-              <TextType
-                text={contentConfig.subtitle}
-                className="uppercase font-red-hat-display font-bold text-sm sm:text-base md:text-lg text-muted-foreground"
-                typingSpeed={50}
-                initialDelay={500}
-                showCursor={true}
-                cursorCharacter="|"
-                cursorClassName="text-primary"
-                loop={false}
-                startOnVisible={true}
-              />
-            </div>
-
             {/* Título principal */}
             <h1
               ref={titleRef}
               className="font-quantico text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal max-w-4xl leading-tight text-center px-2"
               itemProp="headline"
             >
-              {contentConfig.title.split(' ').map((word, index) => (
-                <span key={index}>
-                  <span className="word inline-block overflow-hidden">
-                    <span className={`inline-block ${
-                      ['produção', 'audiovisual', 'storytelling', 'premiado'].includes(word.toLowerCase()) 
-                        ? 'font-bold text-primary text-glow' 
-                        : ''
-                    }`}>
-                      {word}
+              {contentConfig.title.split(' ').map((word, index) => {
+                const cleanWord = word.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+                return (
+                  <span key={index}>
+                    <span className="word inline-block overflow-hidden">
+                      <span className={`inline-block ${
+                        ['vendas', 'marca', 'enxerga'].includes(cleanWord) 
+                          ? 'font-bold text-primary text-glow' 
+                          : ''
+                      }`}>
+                        {word}
+                      </span>
                     </span>
+                    {index < contentConfig.title.split(' ').length - 1 && ' '}
                   </span>
-                  {index < contentConfig.title.split(' ').length - 1 && ' '}
-                </span>
-              ))}
+                );
+              })}
             </h1>
+
+            {/* Descritivo do Hero */}
+            <p
+              className="mt-6 font-red-hat-display text-sm sm:text-base md:text-lg text-gray-300 max-w-2xl text-center px-4 animate-fade-in-up"
+              style={{ animationDelay: '0.4s' }}
+            >
+              {(() => {
+                const target1 = "Mais de 300 produções entregues"
+                const target2 = "Ortobom, Direcional e Riva"
+                const text = contentConfig.subtitle
+                
+                const idx1 = text.indexOf(target1)
+                const idx2 = text.indexOf(target2)
+                
+                if (idx1 !== -1 && idx2 !== -1 && idx1 < idx2) {
+                  const partA = text.substring(0, idx1)
+                  const partB = text.substring(idx1 + target1.length, idx2)
+                  const partC = text.substring(idx2 + target2.length)
+                  return (
+                    <>
+                      {partA}
+                      <span className="font-bold text-primary text-glow">{target1}</span>
+                      {partB}
+                      <span className="font-bold text-primary text-glow">{target2}</span>
+                      {partC}
+                    </>
+                  )
+                }
+                
+                if (idx1 !== -1) {
+                  const parts = text.split(target1)
+                  return (
+                    <>
+                      {parts[0]}
+                      <span className="font-bold text-primary text-glow">{target1}</span>
+                      {parts[1]}
+                    </>
+                  )
+                }
+                
+                if (idx2 !== -1) {
+                  const parts = text.split(target2)
+                  return (
+                    <>
+                      {parts[0]}
+                      <span className="font-bold text-primary text-glow">{target2}</span>
+                      {parts[1]}
+                    </>
+                  )
+                }
+                
+                return text
+              })()}
+            </p>
 
             {/* Botões */}
             <div

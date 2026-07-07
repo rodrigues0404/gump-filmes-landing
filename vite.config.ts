@@ -15,7 +15,6 @@ export default defineConfig(({ mode }) => ({
     },
     hmr: {
       overlay: true,
-      port: 8080,
     },
     fs: {
       strict: false,
