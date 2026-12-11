@@ -7,6 +7,9 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### 🐛 Fixed
+- **IDs de tracking não carregavam no site**: `updateSEOSetting` em `src/hooks/useSEOSettings.ts` prefixava toda chave com `seo_`, gravando os IDs como `seo_google_analytics_id`, `seo_google_tag_manager_id` e `seo_facebook_pixel_id`. A leitura (`SettingsService.getSettings`) e o injetor (`SEOHead.tsx`) buscavam as chaves sem prefixo, então GA4, GTM e Pixel da Meta nunca eram injetados (console exibia "Facebook Pixel não configurado"). Agora apenas `title`, `description`, `keywords` e `og_image` usam o prefixo `seo_`; os IDs de tracking são gravados sem prefixo. Ver `docs/troubleshooting/tracking-ids-seo-prefix.md`.
+
 ### ✨ Added
 - Sistema de documentação estruturado
 - Templates para documentação de features e troubleshooting

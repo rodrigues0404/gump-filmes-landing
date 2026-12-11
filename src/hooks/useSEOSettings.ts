@@ -112,7 +112,10 @@ export const useSEOSettings = () => {
 
   const updateSEOSetting = useCallback(async (key: string, value: any) => {
     try {
-      const settingKey = key.startsWith('seo_') ? key : `seo_${key}`
+      // Só os campos de SEO usam o prefixo seo_; os IDs de tracking (GA4, GTM, Pixel)
+      // são gravados e lidos sem prefixo, igual ao que SettingsService.getSettings busca.
+      const seoFields = ['title', 'description', 'keywords', 'og_image']
+      const settingKey = seoFields.includes(key) ? `seo_${key}` : key
       await SettingsService.updateSetting(settingKey, value)
       setDynamicSettings(prev => ({ ...prev, [settingKey]: value }))
     } catch (err) {
