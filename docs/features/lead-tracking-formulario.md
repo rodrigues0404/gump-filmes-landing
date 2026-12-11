@@ -3,24 +3,30 @@
 ## O que é
 
 Quando um visitante envia o formulário de orçamento (`OrcamentoModal`) e o envio é
-confirmado, o site dispara um evento de **conversão de Lead** nos três canais de
-rastreamento instalados:
+confirmado, o site dispara **um único** evento de **conversão de Lead**.
 
-| Canal | Evento disparado |
-|-------|------------------|
-| Meta Pixel | `fbq('track', 'Lead', {...})` |
-| Google Analytics 4 | `gtag('event', 'generate_lead', {...})` |
-| Google Tag Manager | `dataLayer.push({ event: 'lead', ... })` |
+> **Arquitetura (dez/2026): GTM/CAPI como fonte única.** O contêiner `GTM-NCWPRJ2H`
+> tem um setup automático da API de Conversões da Meta (CAPI) que carrega o GA4 e o
+> Meta Pixel e espelha os eventos do GA4 para o Pixel/CAPI (o evento padrão do GA4
+> `generate_lead` vira `Lead` no Pixel). Por isso:
+> - O site **não injeta o Pixel direto** (campo Facebook Pixel vazio em Admin > SEO
+>   Pro > Tracking; só GA4 e GTM preenchidos). O Pixel é carregado pelo GTM.
+> - O helper dispara **apenas** `gtag('event', 'generate_lead', {...})`. A CAPI
+>   espelha para o Pixel como `Lead`; navegador e servidor são deduplicados pelo
+>   mesmo `eid`, então o Meta conta **1** Lead.
+> - **Não** voltar a disparar `fbq` direto nem a dar `dataLayer.push({event:'lead'})`:
+>   as duas coisas reintroduzem contagem dupla.
 
-Isso é o que transforma o rastreamento em otimização real: o Pixel e o GA passam a
+Isso é o que transforma o rastreamento em otimização real: o Pixel/CAPI passa a
 contar cada orçamento como conversão, permitindo otimização de campanha e públicos
 de remarketing.
 
 ## Onde está no código
 
-- **`src/lib/tracking.ts`** — helper `trackLeadConversion(data)`. Dispara os três
-  canais, cada um protegido de forma independente (`typeof window.fbq === 'function'`,
-  etc.). Se um canal não estiver carregado, os outros seguem.
+- **`src/lib/tracking.ts`** — helper `trackLeadConversion(data)`. Dispara apenas
+  `gtag('event', 'generate_lead', {...})`, protegido por `typeof window.gtag ===
+  'function'`. O GTM/CAPI cuida do Pixel. O `gtag` fica disponível porque o site
+  ainda injeta o GA4 (campo Google Analytics preenchido no painel).
 - **`src/components/modals/OrcamentoModal.tsx`** — chama `trackLeadConversion(...)`
   no `onSubmit`, **apenas quando** `submitRequest` retorna `true`.
 - **`src/hooks/useBudgetRequests.ts`** — `submitRequest` agora retorna

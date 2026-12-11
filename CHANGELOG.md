@@ -11,9 +11,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **IDs de tracking não carregavam no site**: `updateSEOSetting` em `src/hooks/useSEOSettings.ts` prefixava toda chave com `seo_`, gravando os IDs como `seo_google_analytics_id`, `seo_google_tag_manager_id` e `seo_facebook_pixel_id`. A leitura (`SettingsService.getSettings`) e o injetor (`SEOHead.tsx`) buscavam as chaves sem prefixo, então GA4, GTM e Pixel da Meta nunca eram injetados (console exibia "Facebook Pixel não configurado"). Agora apenas `title`, `description`, `keywords` e `og_image` usam o prefixo `seo_`; os IDs de tracking são gravados sem prefixo. Ver `docs/troubleshooting/tracking-ids-seo-prefix.md`.
 
 ### ✨ Added
-- **Evento de Lead no formulário de orçamento**: novo helper `src/lib/tracking.ts` (`trackLeadConversion`) dispara a conversão de Lead nos três canais do site de uma vez: Meta Pixel (`Lead`), GA4 (`generate_lead`) e um push `event: 'lead'` no `dataLayer` para gatilhos do GTM. Cada canal é protegido de forma independente. Ver `docs/features/lead-tracking-formulario.md`.
+- **Evento de Lead no formulário de orçamento**: novo helper `src/lib/tracking.ts` (`trackLeadConversion`) dispara a conversão de Lead quando o envio do formulário é confirmado. Ver `docs/features/lead-tracking-formulario.md`.
 - Sistema de documentação estruturado
 - Templates para documentação de features e troubleshooting
+
+### 🔧 Changed
+- **Rastreamento centralizado no GTM/CAPI (fonte única, sem evento duplicado)**: o contêiner `GTM-NCWPRJ2H` já tinha um setup automático da API de Conversões da Meta (tags de GA4, Meta Pixel e GA4-event com acionador de evento personalizado) que carrega o Pixel e espelha eventos para o Pixel/CAPI. Como o site também injetava o Pixel direto, cada Lead era contado em dobro. Agora o **Pixel é carregado apenas pelo GTM** (campo Facebook Pixel vazio em Admin > SEO Pro > Tracking; só GA4 e GTM preenchidos) e o helper `trackLeadConversion` dispara **apenas o evento `generate_lead` do GA4**; a CAPI espelha para o Pixel como `Lead`, e navegador + servidor são deduplicados pelo mesmo `eid`. Validado ao vivo: 1 `page_view`, 1 `PageView`, 1 `Lead` (dedup por `eid`). Removidos do helper o disparo direto de `fbq` e o push no `dataLayer` (eram as fontes das cópias).
 
 ### 🐛 Fixed (tracking do formulário)
 - **Lead disparava mesmo quando o envio falhava**: `useSubmitBudgetRequest().submitRequest` engole o erro internamente (nunca lança), então o `try/catch` do `OrcamentoModal` sempre seguia para o tracking. Agora `submitRequest` retorna `Promise<boolean>` e o evento de Lead só dispara quando o envio é confirmado.
