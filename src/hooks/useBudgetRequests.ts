@@ -127,7 +127,9 @@ export const useSubmitBudgetRequest = () => {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
 
-  const submitRequest = async (data: Parameters<typeof BudgetService.createBudgetRequest>[0]) => {
+  const submitRequest = async (
+    data: Parameters<typeof BudgetService.createBudgetRequest>[0]
+  ): Promise<boolean> => {
     try {
       setSubmitting(true)
       setError(null)
@@ -135,8 +137,10 @@ export const useSubmitBudgetRequest = () => {
 
       await BudgetService.createBudgetRequest(data)
       setSuccess(true)
+      return true
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao enviar solicitação')
+      return false
     } finally {
       setSubmitting(false)
     }

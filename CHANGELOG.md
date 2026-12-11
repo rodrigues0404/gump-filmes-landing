@@ -11,8 +11,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **IDs de tracking não carregavam no site**: `updateSEOSetting` em `src/hooks/useSEOSettings.ts` prefixava toda chave com `seo_`, gravando os IDs como `seo_google_analytics_id`, `seo_google_tag_manager_id` e `seo_facebook_pixel_id`. A leitura (`SettingsService.getSettings`) e o injetor (`SEOHead.tsx`) buscavam as chaves sem prefixo, então GA4, GTM e Pixel da Meta nunca eram injetados (console exibia "Facebook Pixel não configurado"). Agora apenas `title`, `description`, `keywords` e `og_image` usam o prefixo `seo_`; os IDs de tracking são gravados sem prefixo. Ver `docs/troubleshooting/tracking-ids-seo-prefix.md`.
 
 ### ✨ Added
+- **Evento de Lead no formulário de orçamento**: novo helper `src/lib/tracking.ts` (`trackLeadConversion`) dispara a conversão de Lead nos três canais do site de uma vez: Meta Pixel (`Lead`), GA4 (`generate_lead`) e um push `event: 'lead'` no `dataLayer` para gatilhos do GTM. Cada canal é protegido de forma independente. Ver `docs/features/lead-tracking-formulario.md`.
 - Sistema de documentação estruturado
 - Templates para documentação de features e troubleshooting
+
+### 🐛 Fixed (tracking do formulário)
+- **Lead disparava mesmo quando o envio falhava**: `useSubmitBudgetRequest().submitRequest` engole o erro internamente (nunca lança), então o `try/catch` do `OrcamentoModal` sempre seguia para o tracking. Agora `submitRequest` retorna `Promise<boolean>` e o evento de Lead só dispara quando o envio é confirmado.
+- **Lead do Pixel contado em dobro**: `OrcamentoModal` chamava `trackBudgetRequest` e `trackLead`, e ambos disparavam `fbq('track', 'Lead')`. Unificado em uma única chamada a `trackLeadConversion`.
 
 ## [v1.2.0] - 2025-08-15
 

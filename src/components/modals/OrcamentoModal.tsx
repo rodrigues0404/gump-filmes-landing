@@ -30,7 +30,7 @@ import { ptBR } from 'date-fns/locale'
 import { gsap } from 'gsap'
 import { useSubmitBudgetRequest } from '@/hooks/useBudgetRequests'
 import { BudgetService } from '@/services/budgetService'
-import { useFacebookPixel } from '@/hooks/useFacebookPixel'
+import { trackLeadConversion } from '@/lib/tracking'
 
 const formSchema = z.object({
   name: z
@@ -63,7 +63,6 @@ export const OrcamentoModal = ({
   onOpenChange,
 }: OrcamentoModalProps) => {
   const { submitRequest, submitting, error, success, reset } = useSubmitBudgetRequest()
-  const { trackBudgetRequest, trackLead } = useFacebookPixel()
   const [showSuccess, setShowSuccess] = useState(false)
   const successRef = useRef<HTMLDivElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -135,31 +134,21 @@ export const OrcamentoModal = ({
     }
 
     try {
-      await submitRequest(formattedData)
-      
-      // Se chegou aqui, o formulário foi enviado com sucesso
-      // Fazer tracking do Facebook Pixel
-      const budgetValue = getBudgetRangeValue(data.budget_range)
-      
-      trackBudgetRequest({
-        service_type: data.project_type,
-        estimated_budget: budgetValue,
-        project_timeline: data.deadline ? format(data.deadline, 'yyyy-MM-dd') : undefined,
-        client_type: data.company ? 'business' : 'individual',
-        contact_method: data.preferred_contact,
-        content_name: `Budget Request - ${data.project_type}`,
-        value: budgetValue,
-        currency: 'BRL'
-      })
+      const enviado = await submitRequest(formattedData)
 
-      // Também fazer tracking genérico de Lead
-      trackLead({
-        content_name: 'Budget Request Form',
-        content_category: 'Lead Generation',
-        value: budgetValue,
-        currency: 'BRL'
-      })
-      
+      // Só dispara o evento de Lead se o envio foi realmente confirmado.
+      // Um único ponto cobre os três canais: Meta Pixel, GA4 e dataLayer/GTM.
+      if (enviado) {
+        trackLeadConversion({
+          content_name: `Budget Request - ${data.project_type}`,
+          content_category: 'Lead Generation',
+          value: getBudgetRangeValue(data.budget_range),
+          currency: 'BRL',
+          project_type: data.project_type,
+          contact_method: data.preferred_contact,
+          client_type: data.company ? 'business' : 'individual',
+        })
+      }
     } catch (error) {
       // Erro já é tratado pelo hook useSubmitBudgetRequest
       console.error('Erro no envio do formulário:', error)
