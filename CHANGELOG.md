@@ -12,6 +12,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### ✨ Added
 - **Evento de Lead no formulário de orçamento**: novo helper `src/lib/tracking.ts` (`trackLeadConversion`) dispara a conversão de Lead quando o envio do formulário é confirmado. Ver `docs/features/lead-tracking-formulario.md`.
+- **Notificação de leads por WhatsApp (n8n + Z-API)**: ao confirmar o envio de um orçamento, `src/lib/leadNotify.ts` (`notifyFormLead`) dispara o webhook `gump-form-lead` (n8n Dinastia, workflow "GUMP - Notificação de Leads"), que avisa Rafael, Joelson, Vanessa e o WhatsApp da Gump via Z-API. Enviado como `application/x-www-form-urlencoded` de propósito (simple request, sem preflight CORS) e `keepalive`, fire-and-forget (nunca bloqueia nem quebra o envio). O mesmo workflow cobre leads que chegam pelo WhatsApp do anúncio (Click-to-WhatsApp), com filtro `fromMe` anti-loop. Ver `docs/features/notificacao-leads-whatsapp.md`.
 - Sistema de documentação estruturado
 - Templates para documentação de features e troubleshooting
 

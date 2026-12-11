@@ -31,6 +31,7 @@ import { gsap } from 'gsap'
 import { useSubmitBudgetRequest } from '@/hooks/useBudgetRequests'
 import { BudgetService } from '@/services/budgetService'
 import { trackLeadConversion } from '@/lib/tracking'
+import { notifyFormLead } from '@/lib/leadNotify'
 
 const formSchema = z.object({
   name: z
@@ -148,6 +149,10 @@ export const OrcamentoModal = ({
           contact_method: data.preferred_contact,
           client_type: data.company ? 'business' : 'individual',
         })
+
+        // Notifica Rafael, Joelson e o WhatsApp da Gump (via n8n/Z-API).
+        // Fire-and-forget: nunca bloqueia nem quebra o envio.
+        notifyFormLead(formattedData)
       }
     } catch (error) {
       // Erro já é tratado pelo hook useSubmitBudgetRequest
